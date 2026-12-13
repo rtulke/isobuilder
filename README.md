@@ -107,8 +107,9 @@ current view.
 - **3 Build ISO** – `b` starts the build. An existing file is only replaced after you
   confirm. The build method applies to preseed profiles; kickstart and autoinstall have
   only one.
-- **4 Write** – lists USB sticks and CD/DVD burners with the inserted medium;
-  `r` refreshes the list, `w` writes or burns.
+- **4 Write** – lists USB sticks and CD/DVD burners with the inserted medium. The list
+  follows devices that are plugged in or removed by itself (`r` re-reads it on demand);
+  `w` writes or burns.
 - **Settings** – language, colour theme, build defaults, ISO sources.
 
 Sub-views such as the editor or the source list open over the right-hand column; `Esc`

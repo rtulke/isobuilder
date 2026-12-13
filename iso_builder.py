@@ -828,6 +828,31 @@ def list_block_devices() -> list[BlockDevice]:
     return devices
 
 
+def block_device_signature() -> tuple:
+    """Cheap fingerprint of the attached drives, media and mounts. It only reads small
+    kernel files (no xorriso, the drive does not spin up), so it can be polled."""
+    def read(path: Path) -> str:
+        try:
+            return path.read_text(errors="replace")
+        except OSError:
+            return ""
+
+    drives = []
+    try:
+        entries = sorted(Path("/sys/block").iterdir())
+    except OSError:
+        entries = []
+    for entry in entries:
+        if re.match(r"(loop|ram|zram|dm-)", entry.name):
+            continue
+        item = [entry.name, read(entry / "size").strip(), read(entry / "removable").strip()]
+        if entry.name.startswith("sr"):
+            # udev rewrites this record when a disc is inserted or removed
+            item.append(read(Path("/run/udev/data") / f"b{read(entry / 'dev').strip()}"))
+        drives.append(tuple(item))
+    return tuple(drives), read(Path("/proc/mounts"))
+
+
 def find_block_device(path: str) -> Optional[BlockDevice]:
     """Re-read one device right before writing (it may have been unplugged)."""
     return next((d for d in list_block_devices() if d.path == path), None)
@@ -2870,6 +2895,8 @@ class UsbPanel(Panel):
                 t("usb.need_root_log", command=f"sudo {sys.executable} {Path(__file__).resolve()}")
             )
         self._last_default: Optional[Path] = None
+        self._signature: tuple = ()
+        self.set_interval(2.0, self._watch_devices)
 
     def show_panel(self) -> None:
         if self._busy:
@@ -2885,7 +2912,19 @@ class UsbPanel(Panel):
     def focus_panel(self) -> None:
         self.query_one(DataTable).focus()   # so the shortcuts work right away
 
+    def _watch_devices(self) -> None:
+        """Re-read the list by itself when a stick or a disc comes or goes."""
+        shown = self.display and self.screen.is_current
+        if self._busy or not shown or block_device_signature() == self._signature:
+            return
+        before = [(d.path, d.status_text()) for d in self._devices]
+        self._refresh_devices()
+        if [(d.path, d.status_text()) for d in self._devices] != before:
+            self.notify(t("usb.list_changed"))
+
     def _refresh_devices(self) -> None:
+        keep = self._selected.path if self._selected else None
+        self._signature = block_device_signature()
         self._devices = list_block_devices()
         table = self.query_one(DataTable)
         self.refill(table, [
@@ -2900,7 +2939,13 @@ class UsbPanel(Panel):
             for d in self._devices
         ])
         if self._devices:
-            self._selected = self._devices[min(table.cursor_row, len(self._devices) - 1)]
+            # Stay on the device that was selected, wherever it is in the new list
+            row = next(
+                (i for i, d in enumerate(self._devices) if d.path == keep),
+                min(table.cursor_row, len(self._devices) - 1),
+            )
+            table.move_cursor(row=row)
+            self._selected = self._devices[row]
         else:
             self._selected = None
         self._validate()

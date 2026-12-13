@@ -263,7 +263,7 @@
     "need_root_log": "✗ Para grabar se necesitan privilegios de root. Salga del programa y reinícielo con:\n    {command}",
     "block_root": "Sin privilegios de root: reinicie el programa con sudo.",
     "block_iso": "Archivo ISO no encontrado — compruebe la ruta.",
-    "block_device": "No se encontró ningún dispositivo: conecte una memoria o inserte un disco virgen y pulse «Actualizar».",
+    "block_device": "No se encontró ningún dispositivo: conecte una memoria o inserte un disco virgen; la lista se actualiza sola.",
     "block_size": "La ISO ({iso_size}) es mayor que {device} ({device_size}).",
     "block_confirm": "Escriba {device} arriba para desbloquear la grabación.",
     "confirm_label": "Escriba la ruta del dispositivo para confirmar ({device}):",
@@ -286,7 +286,8 @@
     "block_no_medium": "No hay ningún disco en {device}: inserte un disco virgen y pulse «Actualizar».",
     "block_not_blank": "El disco en {device} ya está grabado y no es regrabable.",
     "burn_failed": "Error al grabar: {error}",
-    "done_disc": "✓ Listo: {iso} se grabó en {device}. El disco se expulsa."
+    "done_disc": "✓ Listo: {iso} se grabó en {device}. El disco se expulsa.",
+    "list_changed": "Lista de dispositivos actualizada."
   },
   "settings": {
     "title": "Ajustes",

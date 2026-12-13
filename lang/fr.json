@@ -263,7 +263,7 @@
     "need_root_log": "✗ L'écriture nécessite les droits root. Quittez le programme et relancez-le avec :\n    {command}",
     "block_root": "Pas de droits root — relancez le programme avec sudo.",
     "block_iso": "Fichier ISO introuvable — veuillez vérifier le chemin.",
-    "block_device": "Aucun périphérique trouvé — branchez une clé ou insérez un disque vierge, puis « Actualiser ».",
+    "block_device": "Aucun périphérique trouvé — branchez une clé ou insérez un disque vierge ; la liste se met à jour toute seule.",
     "block_size": "L'ISO ({iso_size}) est plus grande que {device} ({device_size}).",
     "block_confirm": "Saisissez {device} ci-dessus pour déverrouiller l'écriture.",
     "confirm_label": "Saisissez le chemin du périphérique pour confirmer ({device}) :",
@@ -286,7 +286,8 @@
     "block_no_medium": "Aucun disque dans {device} — insérez un disque vierge, puis « Actualiser ».",
     "block_not_blank": "Le disque dans {device} est déjà gravé et n'est pas réinscriptible.",
     "burn_failed": "Échec de la gravure : {error}",
-    "done_disc": "✓ Terminé — {iso} a été gravé dans {device}. Le disque est éjecté."
+    "done_disc": "✓ Terminé — {iso} a été gravé dans {device}. Le disque est éjecté.",
+    "list_changed": "Liste des périphériques mise à jour."
   },
   "settings": {
     "title": "Paramètres",

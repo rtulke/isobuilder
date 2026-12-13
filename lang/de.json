@@ -263,7 +263,7 @@
     "need_root_log": "✗ Zum Schreiben sind Root-Rechte nötig. Programm beenden und neu starten mit:\n    {command}",
     "block_root": "Keine Root-Rechte — Programm mit sudo neu starten.",
     "block_iso": "ISO-Datei nicht gefunden — bitte Pfad prüfen.",
-    "block_device": "Kein Gerät gefunden — Stick einstecken oder Rohling einlegen und „Aktualisieren“ drücken.",
+    "block_device": "Kein Gerät gefunden — Stick einstecken oder Rohling einlegen; die Liste aktualisiert sich von selbst.",
     "block_size": "Das ISO ({iso_size}) ist größer als {device} ({device_size}).",
     "block_confirm": "Zur Freigabe oben {device} eintippen.",
     "confirm_label": "Zur Bestätigung den Gerätepfad eintippen ({device}):",
@@ -286,7 +286,8 @@
     "block_no_medium": "In {device} liegt kein Medium — Rohling einlegen und „Aktualisieren“ drücken.",
     "block_not_blank": "Das Medium in {device} ist bereits beschrieben und nicht wiederbeschreibbar.",
     "burn_failed": "Brennen fehlgeschlagen: {error}",
-    "done_disc": "✓ Fertig — {iso} wurde in {device} gebrannt. Das Medium wird ausgeworfen."
+    "done_disc": "✓ Fertig — {iso} wurde in {device} gebrannt. Das Medium wird ausgeworfen.",
+    "list_changed": "Geräteliste aktualisiert."
   },
   "settings": {
     "title": "Einstellungen",

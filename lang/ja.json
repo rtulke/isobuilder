@@ -263,7 +263,7 @@
     "need_root_log": "✗ 書き込みには root 権限が必要です。プログラムを終了し、次のコマンドで再起動してください:\n    {command}",
     "block_root": "root 権限がありません。sudo でプログラムを再起動してください。",
     "block_iso": "ISO ファイルが見つかりません — パスを確認してください。",
-    "block_device": "デバイスが見つかりません。USB メモリを接続するか空のディスクを挿入し、「更新」を押してください。",
+    "block_device": "デバイスが見つかりません。USB メモリを接続するか空のディスクを挿入してください。一覧は自動的に更新されます。",
     "block_size": "ISO ({iso_size}) が {device} ({device_size}) より大きいです。",
     "block_confirm": "書き込みを有効にするには、上の欄に {device} と入力してください。",
     "confirm_label": "確認のためデバイスのパスを入力 ({device}):",
@@ -286,7 +286,8 @@
     "block_no_medium": "{device} にメディアがありません。空のディスクを挿入し、「更新」を押してください。",
     "block_not_blank": "{device} のメディアは書き込み済みで、書き換えできません。",
     "burn_failed": "ディスクの書き込みに失敗しました: {error}",
-    "done_disc": "✓ 完了 — {iso} を {device} で書き込みました。メディアを取り出します。"
+    "done_disc": "✓ 完了 — {iso} を {device} で書き込みました。メディアを取り出します。",
+    "list_changed": "デバイス一覧を更新しました。"
   },
   "settings": {
     "title": "設定",

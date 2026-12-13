@@ -263,7 +263,7 @@
     "need_root_log": "✗ Writing requires root privileges. Quit the program and restart it with:\n    {command}",
     "block_root": "No root privileges — restart the program with sudo.",
     "block_iso": "ISO file not found — please check the path.",
-    "block_device": "No device found — plug in a stick or insert a blank disc and press “Refresh”.",
+    "block_device": "No device found — plug in a stick or insert a blank disc; the list updates by itself.",
     "block_size": "The ISO ({iso_size}) is larger than {device} ({device_size}).",
     "block_confirm": "Type {device} above to unlock writing.",
     "confirm_label": "Type the device path to confirm ({device}):",
@@ -286,7 +286,8 @@
     "block_no_medium": "There is no medium in {device} — insert a blank disc and press “Refresh”.",
     "block_not_blank": "The medium in {device} is already written and not rewritable.",
     "burn_failed": "Burning failed: {error}",
-    "done_disc": "✓ Done — {iso} was burned in {device}. The medium is being ejected."
+    "done_disc": "✓ Done — {iso} was burned in {device}. The medium is being ejected.",
+    "list_changed": "Device list updated."
   },
   "settings": {
     "title": "Settings",
