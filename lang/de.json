@@ -361,11 +361,13 @@
     "mode_insert": "EINFÜGEN",
     "mode_visual": "MARKIEREN",
     "mode_vline": "ZEILEN",
-    "help_normal": "i einfügen · dd Zeile löschen · yy kopieren · p einsetzen · v/V markieren · :12 Zeile · u zurück",
+    "help_normal": "i einfügen · dd löschen · yy kopieren · p einsetzen · v/V markieren · / suchen · :12 Zeile · u zurück",
     "help_insert": "Text eingeben · Esc beendet das Einfügen",
     "help_visual": "Pfeile erweitern · y kopieren · d löschen · Esc abbrechen",
     "help_command": "Zeilennummer, w speichern, q schliessen · Enter",
-    "bad_command": "Unbekannter Befehl :{command} — möglich sind eine Zeilennummer, :w, :q, :wq, :q!"
+    "bad_command": "Unbekannter Befehl :{command} — möglich sind eine Zeilennummer, :w, :q, :wq, :q!",
+    "help_search": "Suchtext · Enter sucht · danach n / N weiter",
+    "not_found": "Nicht gefunden: {text}"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

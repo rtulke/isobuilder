@@ -361,11 +361,13 @@
     "mode_insert": "ВСТАВКА",
     "mode_visual": "ВЫДЕЛЕНИЕ",
     "mode_vline": "СТРОКИ",
-    "help_normal": "i вставка · dd удалить строку · yy копировать · p вставить · v/V выделить · :12 строка · u отмена",
+    "help_normal": "i вставка · dd удалить · yy копировать · p вставить · v/V выделить · / поиск · :12 строка · u отмена",
     "help_insert": "вводите текст · Esc завершает вставку",
     "help_visual": "стрелки расширяют · y копировать · d удалить · Esc отмена",
     "help_command": "номер строки, w сохранить, q закрыть · Enter",
-    "bad_command": "Неизвестная команда :{command} — допустимы номер строки, :w, :q, :wq, :q!"
+    "bad_command": "Неизвестная команда :{command} — допустимы номер строки, :w, :q, :wq, :q!",
+    "help_search": "текст для поиска · Enter ищет · затем n / N",
+    "not_found": "Не найдено: {text}"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

@@ -361,11 +361,13 @@
     "mode_insert": "挿入",
     "mode_visual": "選択",
     "mode_vline": "行選択",
-    "help_normal": "i 挿入 · dd 行削除 · yy コピー · p 貼り付け · v/V 選択 · :12 行へ · u 元に戻す",
+    "help_normal": "i 挿入 · dd 削除 · yy コピー · p 貼り付け · v/V 選択 · / 検索 · :12 行へ · u 元に戻す",
     "help_insert": "文字を入力 · Esc で挿入終了",
     "help_visual": "矢印で拡張 · y コピー · d 削除 · Esc 取消",
     "help_command": "行番号、w 保存、q 閉じる · Enter",
-    "bad_command": "不明なコマンド :{command} — 行番号、:w、:q、:wq、:q! が使えます"
+    "bad_command": "不明なコマンド :{command} — 行番号、:w、:q、:wq、:q! が使えます",
+    "help_search": "検索文字列 · Enter で検索 · 続けて n / N",
+    "not_found": "見つかりません: {text}"
   },
   "installer": {
     "preseed": "Preseed — Debian、Devuan、Kali",

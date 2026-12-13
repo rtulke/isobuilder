@@ -361,11 +361,13 @@
     "mode_insert": "INSERT",
     "mode_visual": "VISUAL",
     "mode_vline": "V-LINE",
-    "help_normal": "i insert · dd delete line · yy copy · p paste · v/V select · :12 line · u undo",
+    "help_normal": "i insert · dd delete · yy copy · p paste · v/V select · / search · :12 line · u undo",
     "help_insert": "type text · Esc ends inserting",
     "help_visual": "arrows extend · y copy · d delete · Esc cancel",
     "help_command": "line number, w save, q close · Enter",
-    "bad_command": "Unknown command :{command} — possible are a line number, :w, :q, :wq, :q!"
+    "bad_command": "Unknown command :{command} — possible are a line number, :w, :q, :wq, :q!",
+    "help_search": "search text · Enter searches · then n / N",
+    "not_found": "Not found: {text}"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

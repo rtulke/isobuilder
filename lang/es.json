@@ -361,11 +361,13 @@
     "mode_insert": "INSERTAR",
     "mode_visual": "SELECCIÓN",
     "mode_vline": "LÍNEAS",
-    "help_normal": "i insertar · dd borrar línea · yy copiar · p pegar · v/V seleccionar · :12 línea · u deshacer",
+    "help_normal": "i insertar · dd borrar · yy copiar · p pegar · v/V seleccionar · / buscar · :12 línea · u deshacer",
     "help_insert": "escriba texto · Esc termina la inserción",
     "help_visual": "flechas amplían · y copiar · d borrar · Esc cancelar",
     "help_command": "número de línea, w guardar, q cerrar · Enter",
-    "bad_command": "Orden desconocida :{command}: se admite un número de línea, :w, :q, :wq, :q!"
+    "bad_command": "Orden desconocida :{command}: se admite un número de línea, :w, :q, :wq, :q!",
+    "help_search": "texto a buscar · Enter busca · luego n / N",
+    "not_found": "No encontrado: {text}"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

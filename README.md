@@ -131,15 +131,23 @@ bottom shows the mode, the position and the most important keys.
 | `Esc` | back to normal mode; in normal mode it closes the editor |
 | `h` `j` `k` `l`, arrows | move |
 | `0` `$` | start / end of the line |
-| `w` `b` | next / previous word |
-| `gg` `G` `:12` | first line / last line / line 12 |
-| `dd` `yy` | delete / copy the line |
-| `x` `D` | delete the character / the rest of the line |
+| `w` `b` `e` | next word / previous word / end of the word |
+| `gg` `G` `:12` `12G` | first line / last line / line 12 |
+| `/text` `n` `N` | search / next hit / previous hit |
+| `dd` `yy` `cc` | delete / copy / replace the line |
+| `dw` `cw` `yw` | delete / replace / copy a word (also `d$`, `c$`, `y$`, …) |
+| `x` `r` | delete / replace the character |
+| `D` `C` | delete / replace the rest of the line |
 | `p` `P` | paste after / before |
-| `v` `V` | select text / whole lines; then `y` copies, `d` deletes |
+| `J` | join the line with the next one |
+| `>>` `<<` | indent / unindent the line |
+| `v` `V` | select text / whole lines; then `y` copies, `d` deletes, `>` `<` indent |
 | `u` `Ctrl+R` | undo / redo |
-| `:w` `:q` `:wq` `:q!` | save / close / save and close / close without saving |
+| `:w` `:q` `:wq` `:x` `:q!` | save / close / save and close / close without saving |
 | `Ctrl+S` | save, in every mode |
+
+A number in front repeats a command: `3dd` deletes three lines, `5j` moves five lines
+down, `2yy` copies two lines.
 
 Copied text also goes to the clipboard of the terminal, if the terminal supports that.
 

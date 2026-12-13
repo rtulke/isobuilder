@@ -51,7 +51,7 @@ FALLBACK_LANG    = "en"
 LOCAL_SCHEMES    = ("path", "file")
 DOWNLOAD_SCHEMES = ("http", "https", "ftp")
 BUILD_METHODS    = ("initrd", "file")
-VERSION          = "1.0.0"       # shown in the right-hand frame and by --version
+VERSION          = "1.1.0"       # shown in the right-hand frame and by --version
 DEFAULT_THEME    = "rose-pine"   # used until the user picks another one in the settings
 # Debian installer | Anaconda (Rocky, AlmaLinux, Fedora) | Subiquity (Ubuntu Server)
 INSTALLERS       = ("preseed", "kickstart", "autoinstall")
@@ -397,18 +397,22 @@ class VimArea(TextArea):
     line (V) and a ":" command line. Keys are handled in `_normal_key`; everything else is
     the stock TextArea. `on_status` is called whenever mode or position changes."""
 
-    MOTIONS = {
+    MOTIONS = {     # character or key name → motion understood by _target()
         "h": "left", "left": "left", "l": "right", "right": "right",
         "k": "up", "up": "up", "j": "down", "down": "down",
-        "0": "line_start", "home": "line_start", "circumflex_accent": "line_start",
-        "dollar_sign": "line_end", "end": "line_end",
-        "w": "next_word", "b": "word_left",
+        "0": "line_start", "home": "line_start", "^": "line_start",
+        "$": "line_end", "end": "line_end",
+        "w": "word_next", "e": "word_end", "b": "word_left",
     }
 
     def __init__(self, *args, **kwargs) -> None:
         super().__init__(*args, **kwargs)
         self.mode = "normal"
-        self.command = ""               # text typed after ":"
+        self.command = ""               # text typed after ":" or "/"
+        self.prefix = ":"               # ... and which of the two
+        self._before_command = "normal" # mode to return to after the command line
+        self._pattern = ""              # last search text
+        self._count = ""                # digits typed before a command
         self.on_status: Callable[[], None] = lambda: None
         self.on_command: Callable[[str], None] = lambda command: None
         self._pending = ""              # first key of dd, yy, gg
@@ -420,17 +424,18 @@ class VimArea(TextArea):
 
     def set_mode(self, mode: str) -> None:
         if mode in ("visual", "vline"):
-            self._anchor = self.cursor_location
+            if self.mode != "command":              # coming back from a search keeps the selection
+                self._anchor = self.cursor_location
         elif self.mode in ("visual", "vline"):
             self.move_cursor(self.cursor_location)      # drop the selection
-        self.mode, self.command, self._pending = mode, "", ""
+        self.mode, self.command, self._pending, self._count = mode, "", "", ""
         if mode == "vline":
             self._select_lines(self.cursor_location[0])
         self.on_status()
 
     def leave_mode(self) -> bool:
         """Escape: back to normal mode. False if the editor already was in it."""
-        if self.mode == "normal" and not self._pending:
+        if self.mode == "normal" and not self.typed:
             return False
         self.set_mode("normal")
         return True
@@ -440,14 +445,6 @@ class VimArea(TextArea):
         in the document; as in vi that one does not count."""
         last = self.document.line_count - 1
         return last - 1 if last > 0 and not self.document.get_line(last) else last
-
-    def get_cursor_next_word_location(self) -> tuple[int, int]:
-        """vi's "w": the start of the next word (the stock motion stops at the end of this one)."""
-        row, col = self.get_cursor_word_right_location()
-        line = self.document.get_line(row)
-        while col < len(line) and line[col].isspace():
-            col += 1
-        return row, col
 
     def _line_len(self, row: int) -> int:
         return len(self.document.get_line(row))
@@ -512,7 +509,127 @@ class VimArea(TextArea):
             at = (row, col) if before else (row, min(col + 1, self._line_len(row)))
             self.insert(self._register, at)
 
+    # ── motions ──────────────────────────────────────────────────────────────
+
+    @staticmethod
+    def _char_class(char: str) -> int:
+        return 0 if char.isspace() else 1 if char.isalnum() or char == "_" else 2
+
+    def _word_forward(self, location: tuple[int, int], to_end: bool) -> tuple[int, int]:
+        """vi's "w" (start of the next word) or, with to_end, "e" (just behind the end of the word)."""
+        row, col = location
+        line = self.document.get_line(row)
+        if to_end:
+            while col < len(line) and line[col].isspace():
+                col += 1
+        if col < len(line):
+            kind = self._char_class(line[col])
+            while col < len(line) and self._char_class(line[col]) == kind:
+                col += 1
+        if not to_end:
+            while col < len(line) and line[col].isspace():
+                col += 1
+        if col >= len(line) and row < self._last_row() and (not to_end or location[1] >= len(line)):
+            row += 1
+            line = self.document.get_line(row)
+            col = len(line) - len(line.lstrip())
+            if to_end:
+                return self._word_forward((row, col), True)
+        return row, col
+
+    def _word_back(self, location: tuple[int, int]) -> tuple[int, int]:
+        row, col = location
+        line = self.document.get_line(row)
+        while col > 0 and line[col - 1].isspace():
+            col -= 1
+        if col == 0:
+            return (row - 1, self._line_len(row - 1)) if row > 0 else (0, 0)
+        kind = self._char_class(line[col - 1])
+        while col > 0 and self._char_class(line[col - 1]) == kind:
+            col -= 1
+        return row, col
+
+    def _target(self, motion: str, count: int) -> tuple[int, int]:
+        """Where `motion`, repeated `count` times, leads from the cursor."""
+        row, col = self.cursor_location
+        if motion in ("up", "down"):
+            row = max(0, min(row + (count if motion == "down" else -count), self._last_row()))
+            return row, min(col, self._line_len(row))
+        if motion in ("left", "right"):
+            return row, max(0, min(col + (count if motion == "right" else -count), self._line_len(row)))
+        if motion == "line_start":
+            return row, 0
+        if motion == "line_end":
+            return row, self._line_len(row)
+        location = (row, col)
+        for _ in range(count):
+            if motion == "word_left":
+                location = self._word_back(location)
+            else:
+                location = self._word_forward(location, to_end=motion == "word_end")
+        return location
+
+    def _search(self, forward: bool) -> None:
+        """Jump to the next (previous) place the search text occurs, wrapping around."""
+        if not self._pattern:
+            return
+        row, col = self.cursor_location
+        rows = self.document.line_count
+        for step in range(rows + 1):
+            current = (row + (step if forward else -step)) % rows
+            line = self.document.get_line(current)
+            if forward:
+                found = line.find(self._pattern, col + 1 if step == 0 else 0)
+            else:
+                found = line.rfind(self._pattern, 0, max(0, col + len(self._pattern) - 1) if step == 0 else len(line))
+            if found >= 0:
+                self._goto((current, found))
+                return
+        self.on_command("/" + self._pattern)        # tells the screen: not found
+
+    # ── changes ──────────────────────────────────────────────────────────────
+
+    def _join(self, count: int) -> None:
+        for _ in range(max(1, count - 1)):
+            row = self.cursor_location[0]
+            if row >= self._last_row():
+                return
+            head = self.document.get_line(row).rstrip()
+            tail = self.document.get_line(row + 1).lstrip()
+            joined = head + (" " if head and tail else "") + tail
+            self.replace(joined, (row, 0), (row + 1, self._line_len(row + 1)))
+            self.move_cursor((row, len(head)))
+
+    def _indent(self, first: int, last: int, deeper: bool) -> None:
+        width = self.indent_width
+        for row in range(first, last + 1):
+            line = self.document.get_line(row)
+            if deeper:
+                if line.strip():
+                    self.insert(" " * width, (row, 0))
+            elif line.startswith("\t"):
+                self.delete((row, 0), (row, 1))
+            else:
+                self.delete((row, 0), (row, min(width, len(line) - len(line.lstrip(" ")))))
+        line = self.document.get_line(first)
+        self.move_cursor((first, len(line) - len(line.lstrip())))
+
+    def _operate(self, operator: str, start: tuple[int, int], end: tuple[int, int]) -> None:
+        """d, c or y over a range inside the text."""
+        start, end = sorted((start, end))
+        self._yank(self.get_text_range(start, end), False)
+        if operator != "y":
+            self.delete(start, end)
+        self.move_cursor(start)
+        if operator == "c":
+            self.set_mode("insert")
+
     # ── keys ─────────────────────────────────────────────────────────────────
+
+    @property
+    def typed(self) -> str:
+        """The part of a command typed so far, e.g. "3d"."""
+        return self._count + self._pending
 
     async def _on_key(self, event: events.Key) -> None:
         if self.mode == "insert":
@@ -527,9 +644,12 @@ class VimArea(TextArea):
 
     def _command_key(self, event: events.Key) -> bool:
         if event.key == "enter":
-            command = self.command
-            self.set_mode("normal")
-            if command.isdigit():
+            command, prefix = self.command, self.prefix
+            self.set_mode(self._before_command)
+            if prefix == "/":
+                self._pattern = command or self._pattern
+                self._search(forward=True)
+            elif command.isdigit():
                 self._goto((int(command) - 1, 0))
             elif command == "$":
                 self._goto((self._last_row(), 0))
@@ -537,7 +657,7 @@ class VimArea(TextArea):
                 self.on_command(command)
         elif event.key == "backspace":
             if not self.command:
-                self.set_mode("normal")
+                self.set_mode(self._before_command)
             self.command = self.command[:-1]
         elif event.is_printable and event.character:
             self.command += event.character
@@ -546,39 +666,76 @@ class VimArea(TextArea):
     def _normal_key(self, event: events.Key) -> bool:
         key, char = event.key, event.character or ""
         visual = self.mode in ("visual", "vline")
-        pending, self._pending = self._pending, ""
         row, col = self.cursor_location
 
-        if key in self.MOTIONS:
-            self._goto(getattr(self, f"get_cursor_{self.MOTIONS[key]}_location")())
+        if self._pending == "r":                    # r<character>: replace one character
+            self._pending = self._count = ""
+            if event.is_printable and char and col < self._line_len(row):
+                self.replace(char, (row, col), (row, col + 1))
+                self.move_cursor((row, col))
+            return True
+        if char.isdigit() and (char != "0" or self._count):
+            self._count += char
+            return True
+        counted = bool(self._count)
+        count = max(1, int(self._count or 1))
+        pending, self._pending, self._count = self._pending, "", ""
+        motion = self.MOTIONS.get(char) or self.MOTIONS.get(key)
+
+        if pending in ("d", "c", "y"):              # operator + motion, or doubled for whole lines
+            last = min(row + count - 1, self._last_row())
+            if char == pending:
+                if pending == "y":
+                    self._yank(self._lines_text(row, last), True)
+                elif pending == "d":
+                    self._delete_lines(row, last)
+                else:                               # cc: empty the lines, keep one to type into
+                    self._yank(self._lines_text(row, last), True)
+                    self.delete((row, 0), (last, self._line_len(last)))
+                    self.set_mode("insert")
+            elif motion and motion not in ("up", "down"):
+                # cw changes up to the end of the word, as in vi
+                target = self._target("word_end" if (pending, motion) == ("c", "word_next") else motion, count)
+                if motion == "word_next" and target[0] > row:
+                    target = (row, self._line_len(row))     # dw on the last word stays in the line
+                self._operate(pending, (row, col), target)
+            return True
+        if pending in (">", "<"):
+            if char == pending:
+                self._indent(row, min(row + count - 1, self._last_row()), deeper=char == ">")
+            return True
+
+        if motion:
+            self._goto(self._target(motion, count))
         elif char == "G":
-            self._goto((self._last_row(), 0))
+            self._goto((count - 1 if counted else self._last_row(), 0))
         elif char == "g":
             if pending == "g":
-                self._goto((0, 0))
+                self._goto((count - 1 if counted else 0, 0))
             else:
-                self._pending = "g"
-        elif char == ":":
-            self.set_mode("command")
+                self._pending, self._count = "g", str(count) if counted else ""
+        elif char in (":", "/"):
+            self._before_command = self.mode if visual and char == "/" else "normal"
+            anchor = self._anchor
+            self.mode, self.prefix, self.command = "command", char, ""
+            self._anchor = anchor
+        elif char in ("n", "N"):
+            for _ in range(count):
+                self._search(forward=char == "n")
         elif visual:
-            if char in ("y", "d", "x"):
-                if self.read_only and char != "y":
-                    return True
-                start, end = sorted((self.selection.start, self.selection.end))
-                if self.mode == "vline":
-                    if char == "y":
-                        self._yank(self._lines_text(start[0], end[0]), True)
-                        self.set_mode("normal")
-                        self.move_cursor((start[0], 0))
-                    else:
-                        self.set_mode("normal")
-                        self._delete_lines(start[0], end[0])
+            start, end = sorted((self.selection.start, self.selection.end))
+            if char == "y" or (char in ("d", "x", ">", "<") and not self.read_only):
+                lines = self.mode == "vline"
+                self.set_mode("normal")
+                if char in (">", "<"):
+                    self._indent(start[0], end[0], deeper=char == ">")
+                elif lines and char == "y":
+                    self._yank(self._lines_text(start[0], end[0]), True)
+                    self.move_cursor((start[0], 0))
+                elif lines:
+                    self._delete_lines(start[0], end[0])
                 else:
-                    self._yank(self.get_text_range(start, end), False)
-                    self.set_mode("normal")
-                    if char != "y":
-                        self.delete(start, end)
-                    self.move_cursor(start)
+                    self._operate("y" if char == "y" else "d", start, end)
             elif char == "v":
                 self.set_mode("normal" if self.mode == "visual" else "visual")
             elif char == "V":
@@ -590,28 +747,20 @@ class VimArea(TextArea):
         elif char == "V":
             self.set_mode("vline")
         elif char == "y":
-            if pending == "y":
-                self._yank(self._lines_text(row, row), True)
-            else:
-                self._pending = "y"
+            self._pending, self._count = "y", str(count) if counted else ""
         elif self.read_only:
             return False
-        elif char == "d":
-            if pending == "d":
-                self._delete_lines(row, row)
-            else:
-                self._pending = "d"
-        elif char == "D":
-            self._yank(self.get_text_range((row, col), (row, self._line_len(row))), False)
-            self.delete((row, col), (row, self._line_len(row)))
+        elif char in ("d", "c", ">", "<", "r"):
+            self._pending, self._count = char, str(count) if counted else ""
+        elif char in ("D", "C"):
+            self._operate("d" if char == "D" else "c", (row, col), (row, self._line_len(row)))
         elif char == "x":
-            if col < self._line_len(row):
-                self._yank(self.get_text_range((row, col), (row, col + 1)), False)
-                self.delete((row, col), (row, col + 1))
-        elif char == "p":
-            self._paste(before=False)
-        elif char == "P":
-            self._paste(before=True)
+            self._operate("d", (row, col), (row, min(col + count, self._line_len(row))))
+        elif char in ("p", "P"):
+            for _ in range(count):
+                self._paste(before=char == "P")
+        elif char == "J":
+            self._join(count)
         elif char == "u":
             self.undo()
         elif key == "ctrl+r":
@@ -2833,19 +2982,22 @@ class FileEditScreen(BaseScreen):
         """Mode, position and the keys that matter in this mode."""
         editor = self.query_one(VimArea)
         if editor.mode == "command":
-            line = Text.assemble((":" + editor.command, "bold"), ("▏   " + t("fileedit.help_command"), "dim"))
+            help_key = "fileedit.help_search" if editor.prefix == "/" else "fileedit.help_command"
+            line = Text.assemble((editor.prefix + editor.command, "bold"), ("▏   " + t(help_key), "dim"))
         else:
             row, col = editor.cursor_location
             line = Text.assemble(
                 (f" {t('fileedit.mode_' + editor.mode)} ", "bold reverse"),
-                (f"  {row + 1}:{col + 1}   ", "bold"),
+                (f"  {row + 1}:{col + 1}  {editor.typed:<3} ", "bold"),
                 (t("fileedit.help_" + ("visual" if editor.mode == "vline" else editor.mode)), "dim"),
             )
         self.query_one("#editor-status", Static).update(line)
 
     def _run_command(self, command: str) -> None:
         """What was typed after ":" (line numbers are handled by the editor itself)."""
-        if command in ("w", "wq", "x"):
+        if command.startswith("/"):
+            self.notify(t("fileedit.not_found", text=command[1:]), severity="warning")
+        elif command in ("w", "wq", "x"):
             if not self.action_save():
                 return
             if command != "w":
