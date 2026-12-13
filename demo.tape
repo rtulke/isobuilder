@@ -37,7 +37,15 @@ Sleep 800ms
 Tab
 Sleep 800ms
 Type "e"
-Sleep 3.5s
+Sleep 2s
+Type ":12"
+Sleep 800ms
+Enter
+Sleep 1s
+Type "Vjj"
+Sleep 2s
+Escape
+Sleep 600ms
 Escape
 Sleep 800ms
 Type "5"

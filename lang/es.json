@@ -356,7 +356,16 @@
     "new_file": "El archivo aún no existe: se creará al guardar.",
     "read_failed": "No se puede leer el archivo: {error}",
     "save_failed": "No se puede guardar el archivo: {error}",
-    "discard": "¿Descartar los cambios sin guardar?"
+    "discard": "¿Descartar los cambios sin guardar?",
+    "mode_normal": "NORMAL",
+    "mode_insert": "INSERTAR",
+    "mode_visual": "SELECCIÓN",
+    "mode_vline": "LÍNEAS",
+    "help_normal": "i insertar · dd borrar línea · yy copiar · p pegar · v/V seleccionar · :12 línea · u deshacer",
+    "help_insert": "escriba texto · Esc termina la inserción",
+    "help_visual": "flechas amplían · y copiar · d borrar · Esc cancelar",
+    "help_command": "número de línea, w guardar, q cerrar · Enter",
+    "bad_command": "Orden desconocida :{command}: se admite un número de línea, :w, :q, :wq, :q!"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

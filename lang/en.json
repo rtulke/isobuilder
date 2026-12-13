@@ -356,7 +356,16 @@
     "new_file": "The file does not exist yet — it is created when you save.",
     "read_failed": "File cannot be read: {error}",
     "save_failed": "File cannot be saved: {error}",
-    "discard": "Discard unsaved changes?"
+    "discard": "Discard unsaved changes?",
+    "mode_normal": "NORMAL",
+    "mode_insert": "INSERT",
+    "mode_visual": "VISUAL",
+    "mode_vline": "V-LINE",
+    "help_normal": "i insert · dd delete line · yy copy · p paste · v/V select · :12 line · u undo",
+    "help_insert": "type text · Esc ends inserting",
+    "help_visual": "arrows extend · y copy · d delete · Esc cancel",
+    "help_command": "line number, w save, q close · Enter",
+    "bad_command": "Unknown command :{command} — possible are a line number, :w, :q, :wq, :q!"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

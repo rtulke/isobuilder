@@ -356,7 +356,16 @@
     "new_file": "Le fichier n'existe pas encore — il sera créé à l'enregistrement.",
     "read_failed": "Impossible de lire le fichier : {error}",
     "save_failed": "Impossible d'enregistrer le fichier : {error}",
-    "discard": "Abandonner les modifications non enregistrées ?"
+    "discard": "Abandonner les modifications non enregistrées ?",
+    "mode_normal": "NORMAL",
+    "mode_insert": "INSERTION",
+    "mode_visual": "SÉLECTION",
+    "mode_vline": "LIGNES",
+    "help_normal": "i insérer · dd supprimer la ligne · yy copier · p coller · v/V sélectionner · :12 ligne · u annuler",
+    "help_insert": "saisissez le texte · Échap termine l'insertion",
+    "help_visual": "flèches étendent · y copier · d supprimer · Échap annuler",
+    "help_command": "numéro de ligne, w enregistrer, q fermer · Entrée",
+    "bad_command": "Commande inconnue :{command} — possibles : un numéro de ligne, :w, :q, :wq, :q!"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

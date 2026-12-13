@@ -356,7 +356,16 @@
     "new_file": "Die Datei existiert noch nicht — sie wird beim Speichern angelegt.",
     "read_failed": "Datei kann nicht gelesen werden: {error}",
     "save_failed": "Datei kann nicht gespeichert werden: {error}",
-    "discard": "Ungespeicherte Änderungen verwerfen?"
+    "discard": "Ungespeicherte Änderungen verwerfen?",
+    "mode_normal": "NORMAL",
+    "mode_insert": "EINFÜGEN",
+    "mode_visual": "MARKIEREN",
+    "mode_vline": "ZEILEN",
+    "help_normal": "i einfügen · dd Zeile löschen · yy kopieren · p einsetzen · v/V markieren · :12 Zeile · u zurück",
+    "help_insert": "Text eingeben · Esc beendet das Einfügen",
+    "help_visual": "Pfeile erweitern · y kopieren · d löschen · Esc abbrechen",
+    "help_command": "Zeilennummer, w speichern, q schliessen · Enter",
+    "bad_command": "Unbekannter Befehl :{command} — möglich sind eine Zeilennummer, :w, :q, :wq, :q!"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

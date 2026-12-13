@@ -51,7 +51,7 @@ FALLBACK_LANG    = "en"
 LOCAL_SCHEMES    = ("path", "file")
 DOWNLOAD_SCHEMES = ("http", "https", "ftp")
 BUILD_METHODS    = ("initrd", "file")
-VERSION          = "0.9.0"       # shown in the right-hand frame and by --version
+VERSION          = "1.0.0"       # shown in the right-hand frame and by --version
 DEFAULT_THEME    = "rose-pine"   # used until the user picks another one in the settings
 # Debian installer | Anaconda (Rocky, AlmaLinux, Fedora) | Subiquity (Ubuntu Server)
 INSTALLERS       = ("preseed", "kickstart", "autoinstall")
@@ -325,7 +325,7 @@ try:
     import yaml
     from rich.cells import cell_len
     from rich.text import Text
-    from textual import on, work
+    from textual import events, on, work
     from textual.app import App, ComposeResult
     from textual.binding import Binding
     from textual.containers import Horizontal, Vertical
@@ -338,6 +338,7 @@ try:
         DataTable as _DataTable, Input as _Input, OptionList as _OptionList, Select as _Select,
     )
     from textual.widgets.option_list import Option
+    from textual.widgets.text_area import Selection
     from textual import __version__ as _textual_version
 except ImportError as _exc:
     sys.stderr.write(t("err.missing_package", name=_exc.name) + "\n")
@@ -389,6 +390,249 @@ class OptionList(_OptionList):
     """List that shows its Enter key in the key bar."""
 
     BINDINGS = [Binding("enter", "select", t("common.select"))]
+
+
+class VimArea(TextArea):
+    """Text editor with a small subset of vi: the modes normal, insert, visual (v), visual
+    line (V) and a ":" command line. Keys are handled in `_normal_key`; everything else is
+    the stock TextArea. `on_status` is called whenever mode or position changes."""
+
+    MOTIONS = {
+        "h": "left", "left": "left", "l": "right", "right": "right",
+        "k": "up", "up": "up", "j": "down", "down": "down",
+        "0": "line_start", "home": "line_start", "circumflex_accent": "line_start",
+        "dollar_sign": "line_end", "end": "line_end",
+        "w": "next_word", "b": "word_left",
+    }
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.mode = "normal"
+        self.command = ""               # text typed after ":"
+        self.on_status: Callable[[], None] = lambda: None
+        self.on_command: Callable[[str], None] = lambda command: None
+        self._pending = ""              # first key of dd, yy, gg
+        self._register = ""             # what y/d/x copied
+        self._linewise = False          # ... and whether it was whole lines
+        self._anchor = (0, 0)           # where v/V started
+
+    # ── modes ────────────────────────────────────────────────────────────────
+
+    def set_mode(self, mode: str) -> None:
+        if mode in ("visual", "vline"):
+            self._anchor = self.cursor_location
+        elif self.mode in ("visual", "vline"):
+            self.move_cursor(self.cursor_location)      # drop the selection
+        self.mode, self.command, self._pending = mode, "", ""
+        if mode == "vline":
+            self._select_lines(self.cursor_location[0])
+        self.on_status()
+
+    def leave_mode(self) -> bool:
+        """Escape: back to normal mode. False if the editor already was in it."""
+        if self.mode == "normal" and not self._pending:
+            return False
+        self.set_mode("normal")
+        return True
+
+    def _last_row(self) -> int:
+        """The last line of text. A file ending in a line break has one more, empty line
+        in the document; as in vi that one does not count."""
+        last = self.document.line_count - 1
+        return last - 1 if last > 0 and not self.document.get_line(last) else last
+
+    def get_cursor_next_word_location(self) -> tuple[int, int]:
+        """vi's "w": the start of the next word (the stock motion stops at the end of this one)."""
+        row, col = self.get_cursor_word_right_location()
+        line = self.document.get_line(row)
+        while col < len(line) and line[col].isspace():
+            col += 1
+        return row, col
+
+    def _line_len(self, row: int) -> int:
+        return len(self.document.get_line(row))
+
+    def _select_lines(self, row: int) -> None:
+        """Visual line mode: select whole lines from the anchor to `row` (the cursor stays on `row`)."""
+        first = self._anchor[0]
+        if row >= first:
+            self.selection = Selection((first, 0), (row, self._line_len(row)))
+        else:
+            self.selection = Selection((first, self._line_len(first)), (row, 0))
+        self.scroll_cursor_visible()
+
+    def _goto(self, location: tuple[int, int]) -> None:
+        row = max(0, min(location[0], self._last_row()))
+        location = (row, max(0, min(location[1], self._line_len(row))))
+        if self.mode == "vline":
+            self._select_lines(row)
+        else:
+            self.move_cursor(location, select=self.mode == "visual")
+
+    # ── register ─────────────────────────────────────────────────────────────
+
+    def _yank(self, text: str, linewise: bool) -> None:
+        self._register, self._linewise = text, linewise
+        try:
+            self.app.copy_to_clipboard(text)    # also offered to the terminal's clipboard
+        except Exception:
+            pass
+
+    def _line_range(self, first: int, last: int) -> tuple[tuple[int, int], tuple[int, int]]:
+        """The range that removes the lines first..last completely, including one line break."""
+        if last < self._last_row():
+            return (first, 0), (last + 1, 0)
+        if first > 0:
+            return (first - 1, self._line_len(first - 1)), (last, self._line_len(last))
+        return (0, 0), (last, self._line_len(last))
+
+    def _lines_text(self, first: int, last: int) -> str:
+        return "".join(self.document.get_line(row) + "\n" for row in range(first, last + 1))
+
+    def _delete_lines(self, first: int, last: int) -> None:
+        self._yank(self._lines_text(first, last), True)
+        self.delete(*self._line_range(first, last))
+        self.move_cursor((min(first, self._last_row()), 0))
+
+    def _paste(self, before: bool) -> None:
+        if not self._register:
+            return
+        row, col = self.cursor_location
+        if self._linewise:
+            if before:
+                self.insert(self._register, (row, 0))
+                self.move_cursor((row, 0))
+            elif row < self._last_row():
+                self.insert(self._register, (row + 1, 0))
+                self.move_cursor((row + 1, 0))
+            else:
+                self.insert("\n" + self._register.removesuffix("\n"), (row, self._line_len(row)))
+                self.move_cursor((row + 1, 0))
+        else:
+            at = (row, col) if before else (row, min(col + 1, self._line_len(row)))
+            self.insert(self._register, at)
+
+    # ── keys ─────────────────────────────────────────────────────────────────
+
+    async def _on_key(self, event: events.Key) -> None:
+        if self.mode == "insert":
+            await super()._on_key(event)
+            self.on_status()
+            return
+        handled = self._command_key(event) if self.mode == "command" else self._normal_key(event)
+        if handled or event.is_printable or event.key in ("enter", "tab", "backspace", "delete"):
+            event.stop()                # in these modes a letter is a command, never text
+            event.prevent_default()
+        self.on_status()
+
+    def _command_key(self, event: events.Key) -> bool:
+        if event.key == "enter":
+            command = self.command
+            self.set_mode("normal")
+            if command.isdigit():
+                self._goto((int(command) - 1, 0))
+            elif command == "$":
+                self._goto((self._last_row(), 0))
+            elif command:
+                self.on_command(command)
+        elif event.key == "backspace":
+            if not self.command:
+                self.set_mode("normal")
+            self.command = self.command[:-1]
+        elif event.is_printable and event.character:
+            self.command += event.character
+        return True
+
+    def _normal_key(self, event: events.Key) -> bool:
+        key, char = event.key, event.character or ""
+        visual = self.mode in ("visual", "vline")
+        pending, self._pending = self._pending, ""
+        row, col = self.cursor_location
+
+        if key in self.MOTIONS:
+            self._goto(getattr(self, f"get_cursor_{self.MOTIONS[key]}_location")())
+        elif char == "G":
+            self._goto((self._last_row(), 0))
+        elif char == "g":
+            if pending == "g":
+                self._goto((0, 0))
+            else:
+                self._pending = "g"
+        elif char == ":":
+            self.set_mode("command")
+        elif visual:
+            if char in ("y", "d", "x"):
+                if self.read_only and char != "y":
+                    return True
+                start, end = sorted((self.selection.start, self.selection.end))
+                if self.mode == "vline":
+                    if char == "y":
+                        self._yank(self._lines_text(start[0], end[0]), True)
+                        self.set_mode("normal")
+                        self.move_cursor((start[0], 0))
+                    else:
+                        self.set_mode("normal")
+                        self._delete_lines(start[0], end[0])
+                else:
+                    self._yank(self.get_text_range(start, end), False)
+                    self.set_mode("normal")
+                    if char != "y":
+                        self.delete(start, end)
+                    self.move_cursor(start)
+            elif char == "v":
+                self.set_mode("normal" if self.mode == "visual" else "visual")
+            elif char == "V":
+                self.set_mode("normal" if self.mode == "vline" else "vline")
+            else:
+                return False
+        elif char == "v":
+            self.set_mode("visual")
+        elif char == "V":
+            self.set_mode("vline")
+        elif char == "y":
+            if pending == "y":
+                self._yank(self._lines_text(row, row), True)
+            else:
+                self._pending = "y"
+        elif self.read_only:
+            return False
+        elif char == "d":
+            if pending == "d":
+                self._delete_lines(row, row)
+            else:
+                self._pending = "d"
+        elif char == "D":
+            self._yank(self.get_text_range((row, col), (row, self._line_len(row))), False)
+            self.delete((row, col), (row, self._line_len(row)))
+        elif char == "x":
+            if col < self._line_len(row):
+                self._yank(self.get_text_range((row, col), (row, col + 1)), False)
+                self.delete((row, col), (row, col + 1))
+        elif char == "p":
+            self._paste(before=False)
+        elif char == "P":
+            self._paste(before=True)
+        elif char == "u":
+            self.undo()
+        elif key == "ctrl+r":
+            self.redo()
+        elif char in ("i", "a", "I", "A", "o", "O"):
+            if char == "a":
+                self.move_cursor((row, min(col + 1, self._line_len(row))))
+            elif char == "I":
+                self.move_cursor((row, 0))
+            elif char == "A":
+                self.move_cursor((row, self._line_len(row)))
+            elif char == "o":
+                self.insert("\n", (row, self._line_len(row)))
+                self.move_cursor((row + 1, 0))
+            elif char == "O":
+                self.insert("\n", (row, 0))
+                self.move_cursor((row, 0))
+            self.set_mode("insert")
+        else:
+            return False
+        return True
 
 
 class Log(RichLog):
@@ -2568,7 +2812,7 @@ class ProfilePanel(Panel):
 
 
 class FileEditScreen(BaseScreen):
-    """Plain text editor for a preseed file or a first-boot script."""
+    """Editor for an answer file or a first-boot script, with vi-style keys (see VimArea)."""
 
     BINDINGS = [
         Binding("escape", "back", t("common.back"), priority=True),
@@ -2582,10 +2826,41 @@ class FileEditScreen(BaseScreen):
 
     def body(self) -> ComposeResult:
         self.box_title(str(self._path))
-        yield TextArea(id="editor", show_line_numbers=True, tab_behavior="indent")
+        yield VimArea(id="editor", show_line_numbers=True, tab_behavior="indent")
+        yield Static("", id="editor-status")
+
+    def _show_status(self) -> None:
+        """Mode, position and the keys that matter in this mode."""
+        editor = self.query_one(VimArea)
+        if editor.mode == "command":
+            line = Text.assemble((":" + editor.command, "bold"), ("▏   " + t("fileedit.help_command"), "dim"))
+        else:
+            row, col = editor.cursor_location
+            line = Text.assemble(
+                (f" {t('fileedit.mode_' + editor.mode)} ", "bold reverse"),
+                (f"  {row + 1}:{col + 1}   ", "bold"),
+                (t("fileedit.help_" + ("visual" if editor.mode == "vline" else editor.mode)), "dim"),
+            )
+        self.query_one("#editor-status", Static).update(line)
+
+    def _run_command(self, command: str) -> None:
+        """What was typed after ":" (line numbers are handled by the editor itself)."""
+        if command in ("w", "wq", "x"):
+            if not self.action_save():
+                return
+            if command != "w":
+                self.app.pop_screen()
+        elif command == "q":
+            self.action_back()
+        elif command == "q!":
+            self.app.pop_screen()
+        else:
+            self.notify(t("fileedit.bad_command", command=command), severity="warning")
 
     def on_mount(self) -> None:
-        editor = self.query_one(TextArea)
+        editor = self.query_one(VimArea)
+        editor.on_status = self._show_status
+        editor.on_command = self._run_command
         try:
             self._saved_text = self._path.read_text(encoding="utf-8")
         except FileNotFoundError:
@@ -2596,11 +2871,16 @@ class FileEditScreen(BaseScreen):
             editor.read_only = True
         editor.load_text(self._saved_text)
         editor.focus()
+        self._show_status()
 
-    def action_save(self) -> None:
+    @on(TextArea.SelectionChanged)
+    def _moved(self) -> None:
+        self._show_status()         # also follows the mouse
+
+    def action_save(self) -> bool:
         editor = self.query_one(TextArea)
         if editor.read_only:
-            return
+            return False
         text = editor.text
         if text and not text.endswith("\n"):
             text += "\n"
@@ -2609,11 +2889,14 @@ class FileEditScreen(BaseScreen):
             _atomic_write(self._path, text)
         except OSError as exc:
             self.notify(t("fileedit.save_failed", error=exc), severity="error", timeout=10)
-            return
+            return False
         self._saved_text = editor.text
         self.notify(t("common.saved"))
+        return True
 
     def action_back(self) -> None:
+        if self.query_one(VimArea).leave_mode():
+            return                  # Escape first leaves insert/visual/command mode
         if self.query_one(TextArea).text == self._saved_text:
             self.app.pop_screen()
             return
@@ -3658,6 +3941,7 @@ class ISOBuilderApp(App):
     ProgressBar Bar { width: 1fr; }
 
     #editor { height: 1fr; border: none; padding: 0; }
+    #editor-status { height: 1; text-wrap: nowrap; text-overflow: ellipsis; }
 
     #usb-warning { color: $error; text-style: bold; }
     #dep-summary { margin-top: 1; }

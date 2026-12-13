@@ -120,6 +120,29 @@ current view.
 Sub-views such as the editor or the source list open over the right-hand column; `Esc`
 goes back.
 
+### The editor
+
+The built-in editor works like a small vi. It starts in normal mode; the line at the
+bottom shows the mode, the position and the most important keys.
+
+| Keys | What they do |
+|---|---|
+| `i` `a` `I` `A` `o` `O` | insert: before / after the cursor, at the start / end of the line, on a new line below / above |
+| `Esc` | back to normal mode; in normal mode it closes the editor |
+| `h` `j` `k` `l`, arrows | move |
+| `0` `$` | start / end of the line |
+| `w` `b` | next / previous word |
+| `gg` `G` `:12` | first line / last line / line 12 |
+| `dd` `yy` | delete / copy the line |
+| `x` `D` | delete the character / the rest of the line |
+| `p` `P` | paste after / before |
+| `v` `V` | select text / whole lines; then `y` copies, `d` deletes |
+| `u` `Ctrl+R` | undo / redo |
+| `:w` `:q` `:wq` `:q!` | save / close / save and close / close without saving |
+| `Ctrl+S` | save, in every mode |
+
+Copied text also goes to the clipboard of the terminal, if the terminal supports that.
+
 Writing to USB needs root, so start the program with `sudo` for that step:
 
 ```bash
