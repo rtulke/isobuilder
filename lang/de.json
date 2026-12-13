@@ -21,7 +21,8 @@
     "busy": "Bitte warten, bis der laufende Vorgang beendet ist.",
     "id_number": "ID muss eine Zahl sein.",
     "id_taken": "ID {id} ist bereits vergeben.",
-    "error_line": "✗ FEHLER: {error}"
+    "error_line": "✗ FEHLER: {error}",
+    "ok": "OK"
   },
   "col": {
     "id": "ID",
@@ -39,8 +40,6 @@
     "no_preseed": "Keine Antwortdatei (Preseed/Kickstart/Autoinstall) im Profil angegeben.",
     "preseed_missing": "Antwortdatei nicht gefunden: {path}",
     "postinstall_missing": "Postinstall-Skript nicht gefunden: {path}",
-    "edit_preseed": "Antworten",
-    "edit_postinstall": "Skript",
     "no_postinstall": "Dieses Profil hat kein Postinstall-Skript.",
     "bad_installer": "Unbekannter Installer-Typ '{value}' im Profil. Erlaubt: {allowed}",
     "bad_timeout": "Die Wartezeit im Boot-Menü muss eine ganze Zahl von 0 bis 3600 sein.",
@@ -197,7 +196,8 @@
     "missing": "✗ {value} (fehlt)",
     "confirm_delete": "Profil '{name}' wirklich löschen?\n(Preseed- und Postinstall-Dateien bleiben erhalten.)",
     "delete_failed": "Profil kann nicht gelöscht werden: {error}",
-    "deleted": "Profil gelöscht."
+    "deleted": "Profil gelöscht.",
+    "files": "Dateien des Profils (Tab, dann e):"
   },
   "profedit": {
     "title_new": "Neues Profil",
@@ -212,7 +212,10 @@
     "installer": "Installer-Typ:",
     "boot_params": "Boot-Parameter (optional):",
     "boot_timeout": "Wartezeit im Boot-Menü (Sekunden):",
-    "ph_timeout": "leer = wie im Original"
+    "ph_timeout": "leer = wie im Original",
+    "no_script": "— kein Skript —",
+    "other_path": "anderer Pfad …",
+    "ph_path": "Pfad zur Datei"
   },
   "buildscr": {
     "title": "ISO bauen",
@@ -359,5 +362,26 @@
     "preseed": "Preseed — Debian, Devuan, Kali",
     "kickstart": "Kickstart — Rocky, AlmaLinux, Fedora",
     "autoinstall": "Autoinstall — Ubuntu Server"
+  },
+  "tpl": {
+    "title": "Vorlagen",
+    "duplicate": "Duplizieren",
+    "rename": "Umbenennen",
+    "col_file": "Datei",
+    "col_used": "Profile",
+    "ask_new": "Name der neuen Datei (.sh = Skript):",
+    "ask_duplicate": "Kopie von {name} — Name der neuen Datei:",
+    "ask_rename": "{name} umbenennen in:",
+    "bad_name": "Ungültiger Dateiname (leer, mit „/“ oder mit Punkt am Anfang).",
+    "exists": "{name} gibt es schon.",
+    "duplicated": "Kopie angelegt: {name}",
+    "renamed": "Umbenannt in {name}.",
+    "renamed_profiles": "Umbenannt in {name}; Profile angepasst: {profiles}.",
+    "in_use": "{name} wird noch von Profil {profiles} benutzt — dort zuerst eine andere Datei wählen.",
+    "confirm_delete": "Datei '{name}' wirklich löschen?",
+    "delete_failed": "Datei kann nicht gelöscht werden: {error}",
+    "deleted": "Gelöscht: {name}",
+    "used_by": "Verwendet von:",
+    "unused": "von keinem Profil"
   }
 }

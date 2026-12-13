@@ -21,7 +21,8 @@
     "busy": "Пожалуйста, дождитесь завершения текущей операции.",
     "id_number": "ID должен быть числом.",
     "id_taken": "ID {id} уже используется.",
-    "error_line": "✗ ОШИБКА: {error}"
+    "error_line": "✗ ОШИБКА: {error}",
+    "ok": "ОК"
   },
   "col": {
     "id": "ID",
@@ -39,8 +40,6 @@
     "no_preseed": "В профиле не указан файл ответов (preseed/kickstart/autoinstall).",
     "preseed_missing": "Файл ответов не найден: {path}",
     "postinstall_missing": "Скрипт postinstall не найден: {path}",
-    "edit_preseed": "Ответы",
-    "edit_postinstall": "Скрипт",
     "no_postinstall": "У этого профиля нет скрипта postinstall.",
     "bad_installer": "Неизвестный тип установщика «{value}» в профиле. Допустимо: {allowed}",
     "bad_timeout": "Ожидание в меню загрузки должно быть целым числом от 0 до 3600.",
@@ -197,7 +196,8 @@
     "missing": "✗ {value} (отсутствует)",
     "confirm_delete": "Действительно удалить профиль «{name}»?\n(Файлы preseed и postinstall будут сохранены.)",
     "delete_failed": "Не удаётся удалить профиль: {error}",
-    "deleted": "Профиль удалён."
+    "deleted": "Профиль удалён.",
+    "files": "Файлы профиля (Tab, затем e):"
   },
   "profedit": {
     "title_new": "Новый профиль",
@@ -212,7 +212,10 @@
     "installer": "Тип установщика:",
     "boot_params": "Параметры загрузки (необязательно):",
     "boot_timeout": "Ожидание в меню загрузки (секунды):",
-    "ph_timeout": "пусто = как в оригинале"
+    "ph_timeout": "пусто = как в оригинале",
+    "no_script": "— без скрипта —",
+    "other_path": "другой путь …",
+    "ph_path": "путь к файлу"
   },
   "buildscr": {
     "title": "Сборка ISO",
@@ -359,5 +362,26 @@
     "preseed": "Preseed — Debian, Devuan, Kali",
     "kickstart": "Kickstart — Rocky, AlmaLinux, Fedora",
     "autoinstall": "Autoinstall — Ubuntu Server"
+  },
+  "tpl": {
+    "title": "Шаблоны",
+    "duplicate": "Копия",
+    "rename": "Переименовать",
+    "col_file": "Файл",
+    "col_used": "Профили",
+    "ask_new": "Имя нового файла (.sh = скрипт):",
+    "ask_duplicate": "Копия {name} — имя нового файла:",
+    "ask_rename": "Переименовать {name} в:",
+    "bad_name": "Недопустимое имя файла (пустое, с «/» или с точкой в начале).",
+    "exists": "{name} уже существует.",
+    "duplicated": "Копия создана: {name}",
+    "renamed": "Переименовано в {name}.",
+    "renamed_profiles": "Переименовано в {name}; профили обновлены: {profiles}.",
+    "in_use": "{name} ещё используется профилем {profiles} — сначала выберите там другой файл.",
+    "confirm_delete": "Действительно удалить файл '{name}'?",
+    "delete_failed": "Не удалось удалить файл: {error}",
+    "deleted": "Удалено: {name}",
+    "used_by": "Используется в:",
+    "unused": "ни в одном профиле"
   }
 }

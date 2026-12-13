@@ -21,7 +21,8 @@
     "busy": "Espere a que termine la operación en curso.",
     "id_number": "El ID debe ser un número.",
     "id_taken": "El ID {id} ya está en uso.",
-    "error_line": "✗ ERROR: {error}"
+    "error_line": "✗ ERROR: {error}",
+    "ok": "Aceptar"
   },
   "col": {
     "id": "ID",
@@ -39,8 +40,6 @@
     "no_preseed": "El perfil no indica ningún archivo de respuestas (preseed/kickstart/autoinstall).",
     "preseed_missing": "Archivo de respuestas no encontrado: {path}",
     "postinstall_missing": "Script postinstall no encontrado: {path}",
-    "edit_preseed": "Respuestas",
-    "edit_postinstall": "Script",
     "no_postinstall": "Este perfil no tiene script postinstall.",
     "bad_installer": "Tipo de instalador desconocido '{value}' en el perfil. Permitidos: {allowed}",
     "bad_timeout": "La espera del menú de arranque debe ser un número entero de 0 a 3600.",
@@ -197,7 +196,8 @@
     "missing": "✗ {value} (falta)",
     "confirm_delete": "¿Eliminar realmente el perfil '{name}'?\n(Los archivos preseed y postinstall se conservan.)",
     "delete_failed": "No se puede eliminar el perfil: {error}",
-    "deleted": "Perfil eliminado."
+    "deleted": "Perfil eliminado.",
+    "files": "Archivos del perfil (Tab, luego e):"
   },
   "profedit": {
     "title_new": "Nuevo perfil",
@@ -212,7 +212,10 @@
     "installer": "Tipo de instalador:",
     "boot_params": "Parámetros de arranque (opcional):",
     "boot_timeout": "Espera del menú de arranque (segundos):",
-    "ph_timeout": "vacío = como en el original"
+    "ph_timeout": "vacío = como en el original",
+    "no_script": "— sin script —",
+    "other_path": "otra ruta …",
+    "ph_path": "ruta del archivo"
   },
   "buildscr": {
     "title": "Generar ISO",
@@ -359,5 +362,26 @@
     "preseed": "Preseed — Debian, Devuan, Kali",
     "kickstart": "Kickstart — Rocky, AlmaLinux, Fedora",
     "autoinstall": "Autoinstall — Ubuntu Server"
+  },
+  "tpl": {
+    "title": "Plantillas",
+    "duplicate": "Copiar",
+    "rename": "Renombrar",
+    "col_file": "Archivo",
+    "col_used": "Perfiles",
+    "ask_new": "Nombre del nuevo archivo (.sh = script):",
+    "ask_duplicate": "Copia de {name}: nombre del nuevo archivo:",
+    "ask_rename": "Renombrar {name} a:",
+    "bad_name": "Nombre de archivo no válido (vacío, con «/» o con punto inicial).",
+    "exists": "{name} ya existe.",
+    "duplicated": "Copia creada: {name}",
+    "renamed": "Renombrado a {name}.",
+    "renamed_profiles": "Renombrado a {name}; perfiles actualizados: {profiles}.",
+    "in_use": "{name} todavía lo usa el perfil {profiles}: elija antes otro archivo allí.",
+    "confirm_delete": "¿Eliminar realmente el archivo '{name}'?",
+    "delete_failed": "No se puede eliminar el archivo: {error}",
+    "deleted": "Eliminado: {name}",
+    "used_by": "Usado por:",
+    "unused": "por ningún perfil"
   }
 }

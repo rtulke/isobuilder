@@ -642,6 +642,62 @@ def save_profile(p: Profile) -> None:
     p.source_file = path
 
 
+def template_files() -> tuple[list[str], list[str]]:
+    """The files in templates/, as paths relative to the project: (answer files, scripts)."""
+    try:
+        names = sorted(f.name for f in TEMPLATES_DIR.iterdir() if f.is_file() and not f.name.startswith("."))
+    except OSError:
+        names = []
+    rel = TEMPLATES_DIR.name
+    return (
+        [f"{rel}/{n}" for n in names if not n.endswith(".sh")],
+        [f"{rel}/{n}" for n in names if n.endswith(".sh")],
+    )
+
+
+def template_users(name: str, profiles: list[Profile]) -> list[Profile]:
+    """The profiles that use the file templates/<name>."""
+    target = TEMPLATES_DIR / name
+    return [
+        p for p in profiles
+        if (p.preseed and p.preseed_path() == target) or p.postinstall_path() == target
+    ]
+
+
+def id_ranges(ids: list[int]) -> str:
+    """Compact list of IDs: [1002, 1003, 1004, 1007] → '1002–1004, 1007'."""
+    parts: list[str] = []
+    ids = sorted(set(ids))
+    start = 0
+    for i in range(1, len(ids) + 1):
+        if i == len(ids) or ids[i] != ids[i - 1] + 1:
+            parts.append(str(ids[start]) if i - start == 1 else f"{ids[start]}–{ids[i - 1]}")
+            start = i
+    return ", ".join(parts)
+
+
+def check_template_name(name: str) -> None:
+    """Raise ConfigError unless `name` is usable for a new file in templates/."""
+    if not name or name in (".", "..") or name.startswith(".") or "/" in name or "\0" in name:
+        raise ConfigError(t("tpl.bad_name"))
+    if (TEMPLATES_DIR / name).exists():
+        raise ConfigError(t("tpl.exists", name=name))
+
+
+def rename_template(old: str, new: str) -> list[Profile]:
+    """Rename templates/<old> and point the profiles that use it at the new name."""
+    check_template_name(new)
+    users = template_users(old, load_profiles())
+    (TEMPLATES_DIR / old).rename(TEMPLATES_DIR / new)
+    for p in users:
+        if p.preseed and p.preseed_path() == TEMPLATES_DIR / old:
+            p.preseed = f"{TEMPLATES_DIR.name}/{new}"
+        if p.postinstall_path() == TEMPLATES_DIR / old:
+            p.postinstall = f"{TEMPLATES_DIR.name}/{new}"
+        save_profile(p)
+    return users
+
+
 def delete_profile(p: Profile) -> None:
     if p.source_file and p.source_file.exists():
         p.source_file.unlink()
@@ -1993,6 +2049,33 @@ class ConfirmModal(ModalScreen[bool]):
         self.dismiss(False)
 
 
+class NameModal(ModalScreen[str]):
+    """Ask for one line of text. Enter confirms, Escape cancels (result "")."""
+
+    BINDINGS = [Binding("escape", "cancel", t("common.cancel"))]
+
+    def __init__(self, message: str, value: str = "") -> None:
+        super().__init__()
+        self.message = message
+        self.value = value
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="name-box"):
+            yield Label(self.message, id="name-msg")
+            yield Input(value=self.value, id="name-input")
+            yield Label(f"Enter = {t('common.ok')}      Esc = {t('common.cancel')}", id="name-keys")
+
+    def on_mount(self) -> None:
+        self.query_one(Input).focus()
+
+    @on(Input.Submitted)
+    def _submit(self, event: Input.Submitted) -> None:
+        self.dismiss(event.value.strip())
+
+    def action_cancel(self) -> None:
+        self.dismiss("")
+
+
 SETUP_DONE = 1   # Settings.setup_step once the first-start language question is answered
 
 
@@ -2264,10 +2347,11 @@ class ProfileEditScreen(BaseScreen):
                 value=p.installer if p and p.installer in INSTALLERS else "preseed",
                 allow_blank=False, id="f-installer",
             )
+            answers, scripts = template_files()
             yield Label(t("profedit.preseed"))
-            yield Input(value=p.preseed if p else "", placeholder="templates/preseed.cfg", id="f-preseed")
+            yield from self._file_choice("preseed", answers, p.preseed if p else (answers[0] if answers else ""), False)
             yield Label(t("profedit.postinstall"))
-            yield Input(value=p.postinstall if p else "", placeholder="templates/postinstall.sh", id="f-post")
+            yield from self._file_choice("post", scripts, p.postinstall if p else "", True)
             yield Label(t("profedit.boot_params"))
             yield Input(value=p.boot_params if p else "", placeholder="console=ttyS0", id="f-params")
             yield Label(t("profedit.boot_timeout"))
@@ -2276,11 +2360,38 @@ class ProfileEditScreen(BaseScreen):
                 placeholder=t("profedit.ph_timeout"), id="f-timeout",
             )
 
+    OTHER = "\0other"   # list entry that reveals the free path field
+
+    def _file_choice(self, name: str, files: list[str], current: str, optional: bool) -> ComposeResult:
+        """A list of the files in templates/, plus a field for any other path."""
+        options = [(f, f) for f in files]
+        if optional:
+            options.insert(0, (t("profedit.no_script"), ""))
+        options.append((t("profedit.other_path"), self.OTHER))
+        listed = current in [value for _, value in options]
+        yield Select(options=options, value=current if listed else self.OTHER, allow_blank=False, id=f"f-{name}-pick")
+        field = Input(value="" if listed else current, placeholder=t("profedit.ph_path"), id=f"f-{name}")
+        field.display = not listed
+        yield field
+
+    @on(Select.Changed, "#f-preseed-pick, #f-post-pick")
+    def _on_file_picked(self, event: Select.Changed) -> None:
+        field = self.query_one("#" + (event.select.id or "").removesuffix("-pick"), Input)
+        field.display = event.value == self.OTHER
+        if field.display and self.is_mounted and event.select.has_focus:
+            field.focus()
+
+    def _file_value(self, name: str) -> str:
+        picked = self.query_one(f"#f-{name}-pick", Select).value
+        if picked == self.OTHER:
+            return self.query_one(f"#f-{name}", Input).value.strip()
+        return str(picked)
+
     def on_save(self) -> None:
         id_val   = self.query_one("#f-id",      Input).value.strip()
         desc     = self.query_one("#f-desc",    Input).value.strip()
-        preseed  = self.query_one("#f-preseed", Input).value.strip()
-        post     = self.query_one("#f-post",    Input).value.strip()
+        preseed  = self._file_value("preseed")
+        post     = self._file_value("post")
 
         if not id_val.isdigit():
             self.notify(t("common.id_number"), severity="error")
@@ -2325,8 +2436,6 @@ class ProfilePanel(Panel):
     """Step 2: pick (or manage) the profile."""
 
     BINDINGS = [
-        Binding("p", "edit_file('preseed')", t("profile.edit_preseed")),
-        Binding("o", "edit_file('postinstall')", t("profile.edit_postinstall")),
         Binding("n", "new", t("common.new")),
         Binding("e", "edit", t("common.edit")),
         Binding("delete", "delete", t("common.delete"), key_display="Del"),
@@ -2336,7 +2445,12 @@ class ProfilePanel(Panel):
         self.on_new()
 
     def action_edit(self) -> None:
-        self.on_edit()
+        """Edit what the cursor is on: the profile, or one of its files in the lower list."""
+        files = self.query_one("#profile-files", DataTable)
+        if files.has_focus:
+            self.action_edit_file("preseed" if files.cursor_row == 0 else "postinstall")
+        else:
+            self.on_edit()
 
     def action_delete(self) -> None:
         self.on_delete()
@@ -2360,34 +2474,40 @@ class ProfilePanel(Panel):
         table = DataTable(id="profile-table", cursor_type="row")
         table.add_columns(t("col.id"), t("col.description"))
         yield table
-        yield Static("", id="profile-detail")
+        yield Label(t("proflist.files"), classes="section-label")
+        files = PlainTable(id="profile-files", cursor_type="row", show_header=False)
+        files.add_columns("kind", "file")
+        yield files
 
     def on_mount(self) -> None:
         self._profiles: list[Profile] = []
 
-    @on(DataTable.RowHighlighted)
+    @on(DataTable.RowHighlighted, "#profile-table")
     def _show_detail(self) -> None:
-        """The files of the profile under the cursor."""
-        table = self.query_one(DataTable)
-        detail = self.query_one("#profile-detail", Static)
+        """List the files of the profile under the cursor."""
+        table = self.query_one("#profile-table", DataTable)
+        files = self.query_one("#profile-files", DataTable)
         if not self._profiles or not 0 <= table.cursor_row < len(self._profiles):
-            detail.update("")
+            files.clear()
             return
         prof = self._profiles[table.cursor_row]
 
-        def line(label: str, value: str, path: Optional[Path]) -> Text:
-            head = (pad(label, 13), "bold")
+        def cell(value: str, path: Optional[Path]) -> Text:
             if not value:
-                return Text.assemble(head, ("—", "dim"))
+                return Text("—", style="dim")
             if path is None or not path.is_file():
-                return Text.assemble(head, (t("proflist.missing", value=value), "bold red"))
-            return Text.assemble(head, value)
+                return Text(t("proflist.missing", value=value), style="bold red")
+            return Text(value)
 
-        detail.update(Text("\n").join([
-            line(prof.installer.capitalize() if prof.installer in INSTALLERS else "Preseed",
-                 prof.preseed, prof.preseed_path() if prof.preseed else None),
-            line("Postinstall", prof.postinstall, prof.postinstall_path()),
-        ]))
+        installer = prof.installer if prof.installer in INSTALLERS else "preseed"
+        self.refill(files, [
+            (Text(installer.capitalize(), style="bold"), cell(prof.preseed, prof.preseed_path() if prof.preseed else None)),
+            (Text("Postinstall", style="bold"), cell(prof.postinstall, prof.postinstall_path())),
+        ])
+
+    @on(DataTable.RowSelected, "#profile-files")
+    def _open_file(self, event: DataTable.RowSelected) -> None:
+        self.action_edit_file("preseed" if event.cursor_row == 0 else "postinstall")
 
     def show_panel(self) -> None:
         self._refresh()
@@ -2401,17 +2521,17 @@ class ProfilePanel(Panel):
                 (p for p in self._profiles if p.source_file == selected.source_file), None
             )
 
-        self.refill(self.query_one(DataTable), [(str(p.id), p.description) for p in self._profiles])
+        self.refill(self.query_one("#profile-table", DataTable), [(str(p.id), p.description) for p in self._profiles])
         self._show_detail()
 
     def _current(self) -> Optional[Profile]:
-        table = self.query_one(DataTable)
+        table = self.query_one("#profile-table", DataTable)
         if not self._profiles or not 0 <= table.cursor_row < len(self._profiles):
             self.notify(t("common.none_selected"), severity="warning")
             return None
         return self._profiles[table.cursor_row]
 
-    @on(DataTable.RowSelected)
+    @on(DataTable.RowSelected, "#profile-table")
     def on_select(self) -> None:
         profile = self._current()
         if profile:
@@ -3048,6 +3168,148 @@ class UsbPanel(Panel):
         self.query_one(ProgressBar).update(progress=pct)
 
 
+class TemplatesPanel(Panel):
+    """All answer files and first-boot scripts in templates/: edit, new, duplicate, rename, delete."""
+
+    BINDINGS = [
+        Binding("e", "edit", t("common.edit")),
+        Binding("n", "new", t("common.new")),
+        Binding("d", "duplicate", t("tpl.duplicate")),
+        Binding("r", "rename", t("tpl.rename")),
+        Binding("delete", "delete", t("common.delete"), key_display="Del"),
+    ]
+
+    def compose(self) -> ComposeResult:
+        self.box_title(t("tpl.title"))
+        table = PlainTable(id="tpl-table", cursor_type="row")
+        table.add_columns(t("tpl.col_file"), t("tpl.col_used"))
+        yield table
+        yield Label(t("tpl.used_by"), classes="section-label")
+        yield Static("", id="tpl-users")
+
+    def on_mount(self) -> None:
+        self._names: list[str] = []
+        self._profiles: list[Profile] = []
+
+    @on(DataTable.RowHighlighted)
+    def _show_users(self) -> None:
+        """ID and description of the profiles that use the file under the cursor."""
+        table = self.query_one(DataTable)
+        lines: list[Text] = []
+        if self._names and 0 <= table.cursor_row < len(self._names):
+            lines = [
+                Text.assemble((f"{p.id}  ", "bold"), p.description)
+                for p in template_users(self._names[table.cursor_row], self._profiles)
+            ]
+        self.query_one("#tpl-users", Static).update(
+            Text("\n").join(lines) if lines else Text(t("tpl.unused"), style="dim")
+        )
+
+    def show_panel(self) -> None:
+        self._refresh()
+
+    def _refresh(self, select: str = "") -> None:
+        answers, scripts = template_files()
+        profiles = self._profiles = load_profiles()
+        self._names = [Path(f).name for f in answers + scripts]
+        table = self.query_one(DataTable)
+        self.refill(table, [
+            (
+                name,
+                id_ranges([p.id for p in template_users(name, profiles)]) or "—",
+            )
+            for name in self._names
+        ])
+        if select in self._names:
+            table.move_cursor(row=self._names.index(select))
+        self._show_users()
+
+    def _current(self) -> Optional[str]:
+        table = self.query_one(DataTable)
+        if not self._names or not 0 <= table.cursor_row < len(self._names):
+            self.notify(t("common.none_selected"), severity="warning")
+            return None
+        return self._names[table.cursor_row]
+
+    def _ask_name(self, message: str, value: str, then: Callable[[str], None]) -> None:
+        """Ask for a file name and run `then` with it; problems become a readable message."""
+        def answered(name: Optional[str]) -> None:
+            if not name:
+                return
+            try:
+                then(name)
+            except (ConfigError, OSError) as exc:
+                self.notify(str(exc), severity="error", timeout=10)
+        self.app.push_screen(NameModal(message, value), callback=answered)
+
+    @on(DataTable.RowSelected)
+    def action_edit(self) -> None:
+        name = self._current()
+        if name:
+            self.app.push_screen(FileEditScreen(TEMPLATES_DIR / name))
+
+    def action_new(self) -> None:
+        def create(name: str) -> None:
+            check_template_name(name)
+            TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
+            _atomic_write(TEMPLATES_DIR / name, "#!/bin/bash\n" if name.endswith(".sh") else "")
+            self._refresh(select=name)
+            self.app.push_screen(FileEditScreen(TEMPLATES_DIR / name))
+        self._ask_name(t("tpl.ask_new"), "", create)
+
+    def action_duplicate(self) -> None:
+        source = self._current()
+        if not source:
+            return
+        def copy(name: str) -> None:
+            check_template_name(name)
+            shutil.copy2(TEMPLATES_DIR / source, TEMPLATES_DIR / name)
+            self._refresh(select=name)
+            self.notify(t("tpl.duplicated", name=name))
+        stem, suffix = Path(source).stem, Path(source).suffix
+        self._ask_name(t("tpl.ask_duplicate", name=source), f"{stem}_copy{suffix}", copy)
+
+    def action_rename(self) -> None:
+        source = self._current()
+        if not source:
+            return
+        def rename(name: str) -> None:
+            if name == source:
+                return
+            users = rename_template(source, name)
+            self._refresh(select=name)
+            if users:
+                self.notify(t("tpl.renamed_profiles", name=name, profiles=", ".join(str(p.id) for p in users)))
+            else:
+                self.notify(t("tpl.renamed", name=name))
+        self._ask_name(t("tpl.ask_rename", name=source), source, rename)
+
+    def action_delete(self) -> None:
+        name = self._current()
+        if not name:
+            return
+        users = template_users(name, load_profiles())
+        if users:
+            self.notify(
+                t("tpl.in_use", name=name, profiles=", ".join(str(p.id) for p in users)),
+                severity="error", timeout=10,
+            )
+            return
+        self.app.push_screen(
+            ConfirmModal(t("tpl.confirm_delete", name=name)),
+            callback=lambda ok: self._do_delete(name) if ok else None,
+        )
+
+    def _do_delete(self, name: str) -> None:
+        try:
+            (TEMPLATES_DIR / name).unlink()
+        except OSError as exc:
+            self.notify(t("tpl.delete_failed", error=exc), severity="error", timeout=10)
+            return
+        self.notify(t("tpl.deleted", name=name))
+        self._refresh()
+
+
 class SettingsPanel(Panel):
     """Everything that is not a work step."""
 
@@ -3202,7 +3464,7 @@ class LanguageScreen(BaseScreen):
 class Workbench(Screen):
     """The one main screen: the steps on the left, the chosen step on the right."""
 
-    STEPS = ("iso", "profile", "build", "usb", "settings")
+    STEPS = ("iso", "profile", "build", "usb", "templates", "settings")
 
     BINDINGS = [
         Binding("escape", "to_nav", t("main.steps")),
@@ -3211,7 +3473,8 @@ class Workbench(Screen):
         Binding("2", "go('profile')",  show=False),
         Binding("3", "go('build')",    show=False),
         Binding("4", "go('usb')",      show=False),
-        Binding("5", "go('settings')", show=False),
+        Binding("5", "go('templates')", show=False),
+        Binding("6", "go('settings')", show=False),
     ]
 
     @property
@@ -3225,22 +3488,26 @@ class Workbench(Screen):
             "profile":  ("2", t("main.profile"),  app.selected_profile is not None),  # type: ignore[attr-defined]
             "build":    ("3", t("main.build"),    app.last_output is not None),       # type: ignore[attr-defined]
             "usb":      ("4", t("main.usb"),      False),
-            "settings": ("5", t("settings.title"), False),
+            "templates": ("5", t("tpl.title"), False),
+            "settings": ("6", t("settings.title"), False),
         }[step]
-        width = max(cell_len(t(key)) for key in ("main.iso", "main.profile", "main.build", "main.usb", "settings.title"))
+        width = max(cell_len(t(key)) for key in (
+            "main.iso", "main.profile", "main.build", "main.usb", "tpl.title", "settings.title",
+        ))
         return Text.assemble((f"{number}  ", "bold"), pad(label, width), ("  ✓", "bold green") if done else "")
 
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True, icon="")
         with Horizontal(id="bench"):
             options: list = [Option(self._nav_prompt(step), id=step) for step in self.STEPS]
-            options.insert(4, None)   # separator line above the settings
+            options.insert(4, None)   # separator line between the work steps and the rest
             yield OptionList(*options, id="nav")
             with ContentSwitcher(initial="iso", id="content"):
                 yield IsoPanel(id="iso")
                 yield ProfilePanel(id="profile")
                 yield BuildPanel(id="build")
                 yield UsbPanel(id="usb")
+                yield TemplatesPanel(id="templates")
                 yield SettingsPanel(id="settings")
         yield Footer()
 
@@ -3384,7 +3651,8 @@ class ISOBuilderApp(App):
         scrollbar-color: $primary;
         scrollbar-corner-color: $surface;
     }
-    #profile-detail { margin-top: 1; }
+    #profile-table { height: 1fr; }
+    #profile-files { height: 2; }
     ProgressBar { height: auto; width: 1fr; margin-top: 1; display: none; }
     ProgressBar.running { display: block; }
     ProgressBar Bar { width: 1fr; }
@@ -3395,7 +3663,18 @@ class ISOBuilderApp(App):
     #dep-summary { margin-top: 1; }
     .hint { margin-top: 1; color: $text-muted; }
 
-    ConfirmModal { align: center middle; }
+    ConfirmModal, NameModal { align: center middle; }
+    #name-box {
+        width: 64;
+        height: auto;
+        border: round $primary;
+        padding: 1 2;
+        background: $surface;
+    }
+    #name-msg  { width: 100%; margin-bottom: 1; }
+    #name-keys { width: 100%; text-align: center; text-style: bold; margin-top: 1; }
+    #tpl-table { height: 1fr; }
+    #tpl-users { height: auto; max-height: 5; text-wrap: nowrap; text-overflow: ellipsis; }
     #confirm-box {
         width: 64;
         height: auto;

@@ -34,12 +34,16 @@ Enter
 Sleep 3s
 Type "2"
 Sleep 800ms
-Type "p"
+Tab
+Sleep 800ms
+Type "e"
 Sleep 3.5s
 Escape
 Sleep 800ms
 Type "5"
-Sleep 2.5s
+Sleep 3s
+Type "6"
+Sleep 2s
 Type "q"
 Sleep 1s
 

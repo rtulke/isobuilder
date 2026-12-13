@@ -82,8 +82,8 @@ choose an ISO and it is downloaded and verified right away.
 │  3  Build ISO          ││                                               │
 │  4  Write              ││  Build method:                                │
 │  ────────────────────  ││  Default — embed the preseed in the initrd    │
-│  5  Settings           ││                                               │
-│                        ││  Output ISO (path):                           │
+│  5  Templates          ││                                               │
+│  6  Settings           ││  Output ISO (path):                           │
 │                        ││  output/debian_netinstall-amd64.iso           │
 ╰────────────────────────╯╰───────────────────────────────────────────────╯
  b Start build   esc Steps   q Quit
@@ -95,22 +95,27 @@ current view.
 
 | Key | What it does |
 |---|---|
-| `1` `2` `3` `4` `5` | jump to a step or to the settings |
+| `1` … `6` | jump to a step, the templates or the settings |
 | `↑` `↓` `Enter` | move and choose |
 | `Tab` / `Esc` | switch between the two columns / back to the steps |
 | `q` | quit |
 
 - **1 ISO** lists the ISOs that are already downloaded. If exactly one is there it is
   selected automatically. More sources are under *Settings → ISO sources*.
-- **2 Profile** – `p` and `o` open the answer file and the first-boot script of a
-  profile in a built-in editor (`Ctrl+S` saves); `n`, `e`, `Del` manage profiles.
+- **2 Profile** – `n`, `e`, `Del` manage profiles. Below the profiles are the files of
+  the marked profile: `Tab` moves there, `e` opens the answer file or the first-boot
+  script in a built-in editor (`Ctrl+S` saves). In the profile form both files are picked
+  from the list of files in `templates/`; *other path …* takes any other file.
 - **3 Build ISO** – `b` starts the build. An existing file is only replaced after you
   confirm. The build method applies to preseed profiles; kickstart and autoinstall have
   only one.
 - **4 Write** – lists USB sticks and CD/DVD burners with the inserted medium. The list
   follows devices that are plugged in or removed by itself (`r` re-reads it on demand);
   `w` writes or burns.
-- **Settings** – language, colour theme, build defaults, ISO sources.
+- **5 Templates** – all answer files and first-boot scripts in `templates/`; for the
+  marked file the profiles that use it are listed with ID and name: `e` edits, `n` creates, `d` duplicates, `r` renames (the
+  profiles that use the file follow), `Del` deletes (refused while a profile uses it).
+- **6 Settings** – language, colour theme, build defaults, ISO sources.
 
 Sub-views such as the editor or the source list open over the right-hand column; `Esc`
 goes back.

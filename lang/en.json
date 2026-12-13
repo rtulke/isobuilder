@@ -21,7 +21,8 @@
     "busy": "Please wait until the running operation has finished.",
     "id_number": "ID must be a number.",
     "id_taken": "ID {id} is already in use.",
-    "error_line": "✗ ERROR: {error}"
+    "error_line": "✗ ERROR: {error}",
+    "ok": "OK"
   },
   "col": {
     "id": "ID",
@@ -39,8 +40,6 @@
     "no_preseed": "The profile does not specify an answer file (preseed/kickstart/autoinstall).",
     "preseed_missing": "Answer file not found: {path}",
     "postinstall_missing": "Postinstall script not found: {path}",
-    "edit_preseed": "Answers",
-    "edit_postinstall": "Script",
     "no_postinstall": "This profile has no postinstall script.",
     "bad_installer": "Unknown installer type '{value}' in the profile. Allowed: {allowed}",
     "bad_timeout": "The boot menu timeout must be a whole number from 0 to 3600.",
@@ -197,7 +196,8 @@
     "missing": "✗ {value} (missing)",
     "confirm_delete": "Really delete profile '{name}'?\n(Preseed and postinstall files are kept.)",
     "delete_failed": "Profile cannot be deleted: {error}",
-    "deleted": "Profile deleted."
+    "deleted": "Profile deleted.",
+    "files": "Files of the profile (Tab, then e):"
   },
   "profedit": {
     "title_new": "New profile",
@@ -212,7 +212,10 @@
     "installer": "Installer type:",
     "boot_params": "Boot parameters (optional):",
     "boot_timeout": "Boot menu timeout (seconds):",
-    "ph_timeout": "empty = as in the original"
+    "ph_timeout": "empty = as in the original",
+    "no_script": "— no script —",
+    "other_path": "other path …",
+    "ph_path": "path to the file"
   },
   "buildscr": {
     "title": "Build ISO",
@@ -359,5 +362,26 @@
     "preseed": "Preseed — Debian, Devuan, Kali",
     "kickstart": "Kickstart — Rocky, AlmaLinux, Fedora",
     "autoinstall": "Autoinstall — Ubuntu Server"
+  },
+  "tpl": {
+    "title": "Templates",
+    "duplicate": "Copy",
+    "rename": "Rename",
+    "col_file": "File",
+    "col_used": "Profiles",
+    "ask_new": "Name of the new file (.sh = script):",
+    "ask_duplicate": "Copy of {name} — name of the new file:",
+    "ask_rename": "Rename {name} to:",
+    "bad_name": "Invalid file name (empty, with “/” or starting with a dot).",
+    "exists": "{name} already exists.",
+    "duplicated": "Copy created: {name}",
+    "renamed": "Renamed to {name}.",
+    "renamed_profiles": "Renamed to {name}; profiles updated: {profiles}.",
+    "in_use": "{name} is still used by profile {profiles} — choose another file there first.",
+    "confirm_delete": "Really delete the file '{name}'?",
+    "delete_failed": "The file cannot be deleted: {error}",
+    "deleted": "Deleted: {name}",
+    "used_by": "Used by:",
+    "unused": "by no profile"
   }
 }

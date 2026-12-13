@@ -21,7 +21,8 @@
     "busy": "実行中の処理が終わるまでお待ちください。",
     "id_number": "ID は数値で入力してください。",
     "id_taken": "ID {id} はすでに使用されています。",
-    "error_line": "✗ エラー: {error}"
+    "error_line": "✗ エラー: {error}",
+    "ok": "OK"
   },
   "col": {
     "id": "ID",
@@ -39,8 +40,6 @@
     "no_preseed": "プロファイルに応答ファイル (preseed/kickstart/autoinstall) が指定されていません。",
     "preseed_missing": "応答ファイルが見つかりません: {path}",
     "postinstall_missing": "postinstall スクリプトが見つかりません: {path}",
-    "edit_preseed": "応答",
-    "edit_postinstall": "スクリプト",
     "no_postinstall": "このプロファイルには postinstall スクリプトがありません。",
     "bad_installer": "プロファイルのインストーラー種別 '{value}' は不明です。使用可能: {allowed}",
     "bad_timeout": "ブートメニューの待ち時間は 0 から 3600 までの整数で指定してください。",
@@ -197,7 +196,8 @@
     "missing": "✗ {value} (なし)",
     "confirm_delete": "プロファイル「{name}」を本当に削除しますか?\n(preseed と postinstall のファイルは残ります。)",
     "delete_failed": "プロファイルを削除できません: {error}",
-    "deleted": "プロファイルを削除しました。"
+    "deleted": "プロファイルを削除しました。",
+    "files": "プロファイルのファイル (Tab、次に e):"
   },
   "profedit": {
     "title_new": "新しいプロファイル",
@@ -212,7 +212,10 @@
     "installer": "インストーラー種別:",
     "boot_params": "ブートパラメーター (任意):",
     "boot_timeout": "ブートメニューの待ち時間 (秒):",
-    "ph_timeout": "空欄 = 元のまま"
+    "ph_timeout": "空欄 = 元のまま",
+    "no_script": "— スクリプトなし —",
+    "other_path": "その他のパス …",
+    "ph_path": "ファイルのパス"
   },
   "buildscr": {
     "title": "ISO をビルド",
@@ -359,5 +362,26 @@
     "preseed": "Preseed — Debian、Devuan、Kali",
     "kickstart": "Kickstart — Rocky, AlmaLinux, Fedora",
     "autoinstall": "Autoinstall — Ubuntu Server"
+  },
+  "tpl": {
+    "title": "テンプレート",
+    "duplicate": "複製",
+    "rename": "名前変更",
+    "col_file": "ファイル",
+    "col_used": "プロファイル",
+    "ask_new": "新しいファイルの名前 (.sh = スクリプト):",
+    "ask_duplicate": "{name} の複製 — 新しいファイルの名前:",
+    "ask_rename": "{name} の新しい名前:",
+    "bad_name": "無効なファイル名です (空、「/」を含む、または先頭がドット)。",
+    "exists": "{name} は既に存在します。",
+    "duplicated": "複製を作成しました: {name}",
+    "renamed": "{name} に変更しました。",
+    "renamed_profiles": "{name} に変更しました。プロファイルを更新: {profiles}。",
+    "in_use": "{name} はプロファイル {profiles} で使用中です。先にそちらで別のファイルを選んでください。",
+    "confirm_delete": "ファイル '{name}' を本当に削除しますか?",
+    "delete_failed": "ファイルを削除できません: {error}",
+    "deleted": "削除しました: {name}",
+    "used_by": "使用中のプロファイル:",
+    "unused": "なし"
   }
 }

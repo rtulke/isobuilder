@@ -21,7 +21,8 @@
     "busy": "Veuillez attendre la fin de l'opération en cours.",
     "id_number": "L'ID doit être un nombre.",
     "id_taken": "L'ID {id} est déjà utilisé.",
-    "error_line": "✗ ERREUR : {error}"
+    "error_line": "✗ ERREUR : {error}",
+    "ok": "OK"
   },
   "col": {
     "id": "ID",
@@ -39,8 +40,6 @@
     "no_preseed": "Le profil n'indique aucun fichier de réponses (preseed/kickstart/autoinstall).",
     "preseed_missing": "Fichier de réponses introuvable : {path}",
     "postinstall_missing": "Script postinstall introuvable : {path}",
-    "edit_preseed": "Réponses",
-    "edit_postinstall": "Script",
     "no_postinstall": "Ce profil n'a pas de script postinstall.",
     "bad_installer": "Type d'installateur inconnu « {value} » dans le profil. Autorisés : {allowed}",
     "bad_timeout": "Le délai du menu d'amorçage doit être un nombre entier de 0 à 3600.",
@@ -197,7 +196,8 @@
     "missing": "✗ {value} (manquant)",
     "confirm_delete": "Vraiment supprimer le profil « {name} » ?\n(Les fichiers preseed et postinstall sont conservés.)",
     "delete_failed": "Impossible de supprimer le profil : {error}",
-    "deleted": "Profil supprimé."
+    "deleted": "Profil supprimé.",
+    "files": "Fichiers du profil (Tab, puis e) :"
   },
   "profedit": {
     "title_new": "Nouveau profil",
@@ -212,7 +212,10 @@
     "installer": "Type d'installateur :",
     "boot_params": "Paramètres d'amorçage (facultatif) :",
     "boot_timeout": "Délai du menu d'amorçage (secondes) :",
-    "ph_timeout": "vide = comme dans l'original"
+    "ph_timeout": "vide = comme dans l'original",
+    "no_script": "— aucun script —",
+    "other_path": "autre chemin …",
+    "ph_path": "chemin du fichier"
   },
   "buildscr": {
     "title": "Construire l'ISO",
@@ -359,5 +362,26 @@
     "preseed": "Preseed — Debian, Devuan, Kali",
     "kickstart": "Kickstart — Rocky, AlmaLinux, Fedora",
     "autoinstall": "Autoinstall — Ubuntu Server"
+  },
+  "tpl": {
+    "title": "Modèles",
+    "duplicate": "Copier",
+    "rename": "Renommer",
+    "col_file": "Fichier",
+    "col_used": "Profils",
+    "ask_new": "Nom du nouveau fichier (.sh = script) :",
+    "ask_duplicate": "Copie de {name} — nom du nouveau fichier :",
+    "ask_rename": "Renommer {name} en :",
+    "bad_name": "Nom de fichier invalide (vide, avec « / » ou commençant par un point).",
+    "exists": "{name} existe déjà.",
+    "duplicated": "Copie créée : {name}",
+    "renamed": "Renommé en {name}.",
+    "renamed_profiles": "Renommé en {name} ; profils mis à jour : {profiles}.",
+    "in_use": "{name} est encore utilisé par le profil {profiles} — choisissez-y d'abord un autre fichier.",
+    "confirm_delete": "Vraiment supprimer le fichier '{name}' ?",
+    "delete_failed": "Impossible de supprimer le fichier : {error}",
+    "deleted": "Supprimé : {name}",
+    "used_by": "Utilisé par :",
+    "unused": "par aucun profil"
   }
 }
