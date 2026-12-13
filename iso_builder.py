@@ -867,6 +867,8 @@ def write_blocker(iso_path: Optional[Path], device: Optional[BlockDevice]) -> st
         return t("usb.block_iso")
     if device is None:
         return t("usb.block_device")
+    if optical and shutil.which("xorriso") is None:   # burning and reading the medium need it
+        return t("build.missing_programs", names="xorriso", packages="xorriso")
     if optical and device.state == "none":
         return t("usb.block_no_medium", device=device.path)
     if optical and device.state != "blank" and not device.rewritable:
