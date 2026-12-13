@@ -284,6 +284,13 @@ at the top of `templates/debian_kiosk_postinstall.sh`** (kiosk URL and dashboard
 not the installation medium, the kickstart every disk the installer finds, the autoinstall
 the disk Subiquity picks (the largest).
 
+`templates/ansible_pull.sh` is a ready-made first-boot script for configuration management:
+it installs git and Ansible and runs `ansible-pull` against your git repository, on
+Debian, Ubuntu, Devuan (apt) and Rocky Linux, AlmaLinux, Fedora (dnf). Set `REPO_URL`,
+`REPO_BRANCH` and `PLAYBOOK` at the top of the file and choose it as the script of a
+profile; `PULL_INTERVAL` repeats the run through cron. If the first run fails (no
+network, repository not reachable) it is tried again on the next boot.
+
 Things worth knowing when you write your own preseed:
 
 - The installer rejects some user names (`admin`, `staff`, `operator`, …) and then stops
