@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "name": "Deutsch (Schweiz)",
+    "inherits": "de"
+  },
+  "usb": {
+    "col_size": "Grösse",
+    "block_size": "Das ISO ({iso_size}) ist grösser als {device} ({device_size})."
+  }
+}

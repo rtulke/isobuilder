@@ -1,0 +1,4 @@
+id: 1005
+description: "Devuan NetInstall — minimal, amd64, en_US, SSH + sudo"
+preseed: templates/devuan_netinstall_preseed.cfg
+postinstall: templates/postinstall_minimal.sh

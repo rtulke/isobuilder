@@ -1,5 +1,5 @@
 #!/bin/bash
-# templates/debian_postinstall_minimal.sh
+# templates/postinstall_minimal.sh
 # Minimal first-boot post-install stub — customize as needed
 set -euo pipefail
 
@@ -29,5 +29,8 @@ fi
 # ============================================================
 # Self-disable and finish
 # ============================================================
-systemctl disable postinstall.service || true
+# (systems without systemd, such as Devuan, start this script from /etc/rc.local)
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl disable postinstall.service || true
+fi
 echo "=== Post-install finished: $(date) ==="

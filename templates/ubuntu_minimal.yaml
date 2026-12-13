@@ -1,0 +1,31 @@
+#cloud-config
+# templates/ubuntu_minimal.yaml
+# Ubuntu Server — minimal unattended installation (autoinstall), SSH + sudo
+#
+# Reference: https://canonical-subiquity.readthedocs-hosted.com/en/latest/reference/autoinstall-reference.html
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard:
+    layout: us
+  timezone: Europe/Zurich
+
+  identity:
+    hostname: server
+    username: sysadmin
+    # WARNING: change the password before production use.
+    # This is the hash of "changeme"; create your own with:  openssl passwd -6
+    password: "$6$isobuilder$imhHTpsT7TvplAE60zQwOLxPe8Ps.C4N5CCZKcLsiCeKQE6cQH1i5ERn.VFHOFoVK/wi73t5ksAFcgsWlShDk/"
+
+  ssh:
+    install-server: true
+    allow-pw: true
+
+  # WARNING: erases the disk the installer picks (the largest one)
+  storage:
+    layout:
+      name: lvm
+
+  # Install from the medium only; updates come later with apt
+  updates: security
+  shutdown: reboot

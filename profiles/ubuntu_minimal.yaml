@@ -1,0 +1,4 @@
+id: 1004
+description: "Ubuntu Server — minimal, SSH + sudo"
+autoinstall: templates/ubuntu_minimal.yaml
+postinstall: templates/postinstall_minimal.sh
