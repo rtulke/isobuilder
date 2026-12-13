@@ -361,13 +361,18 @@
     "mode_insert": "EINFÜGEN",
     "mode_visual": "MARKIEREN",
     "mode_vline": "ZEILEN",
-    "help_normal": "i einfügen · dd löschen · yy kopieren · p einsetzen · v/V markieren · / suchen · :12 Zeile · u zurück",
+    "help_normal": "i einfügen · dd löschen · yy kopieren · p einsetzen · v/V markieren · / suchen · F1 alle Tasten",
     "help_insert": "Text eingeben · Esc beendet das Einfügen",
     "help_visual": "Pfeile erweitern · y kopieren · d löschen · Esc abbrechen",
-    "help_command": "Zeilennummer, w speichern, q schliessen · Enter",
-    "bad_command": "Unbekannter Befehl :{command} — möglich sind eine Zeilennummer, :w, :q, :wq, :q!",
+    "help_command": "Zeile, w speichern, q schliessen, s/alt/neu/g ersetzen, help",
+    "bad_command": "Unbekannter Befehl :{command} — F1 zeigt alle Befehle",
     "help_search": "Suchtext · Enter sucht · danach n / N weiter",
-    "not_found": "Nicht gefunden: {text}"
+    "not_found": "Nicht gefunden: {text}",
+    "help": "Hilfe",
+    "help_title": "Tasten im Editor",
+    "replaced": "Ersetzt: {count}",
+    "bad_substitute": "Ungültiges Ersetzen — Form: :s/alt/neu/ oder :%s/alt/neu/g",
+    "help_text": "i a I A o O | einfügen: vor/nach dem Cursor, Zeilenanfang/-ende, neue Zeile unten/oben\nEsc | zurück in den Normalmodus; von dort schliesst es den Editor\nh j k l  ← ↓ ↑ → | bewegen\n0  $ | Zeilenanfang / Zeilenende\nw  b  e | nächstes Wort / voriges Wort / Wortende\ngg  G  12G  :12 | erste Zeile / letzte Zeile / Zeile 12\n/text  ?text | vorwärts / rückwärts suchen\nn  N | nächster / voriger Treffer\ndd  yy  cc | Zeile löschen / kopieren / ersetzen\ndw  cw  yw | Wort löschen / ersetzen / kopieren (auch d$ c$ y$)\nx  r | Zeichen löschen / ersetzen\nD  C | Rest der Zeile löschen / ersetzen\np  P | einsetzen nach / vor dem Cursor\nJ | Zeile mit der nächsten verbinden\n>>  << | Zeile einrücken / ausrücken\nv  V | Text / ganze Zeilen markieren; dann y d > < oder :s\nu  Ctrl+R | rückgängig / wiederholen\n3dd  5j | Zahl davor wiederholt den Befehl\n:s/a/b/  :s/a/b/g | in der Zeile ersetzen: ersten / alle Treffer\n:%s/a/b/g | in der ganzen Datei ersetzen (i = Gross/Klein egal)\n:w :q :wq :q! | speichern / schliessen / beides / ohne Speichern schliessen\nCtrl+S  F1 | speichern / diese Hilfe"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

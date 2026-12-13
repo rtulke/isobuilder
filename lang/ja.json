@@ -361,13 +361,18 @@
     "mode_insert": "挿入",
     "mode_visual": "選択",
     "mode_vline": "行選択",
-    "help_normal": "i 挿入 · dd 削除 · yy コピー · p 貼り付け · v/V 選択 · / 検索 · :12 行へ · u 元に戻す",
+    "help_normal": "i 挿入 · dd 削除 · yy コピー · p 貼り付け · v/V 選択 · / 検索 · F1 すべてのキー",
     "help_insert": "文字を入力 · Esc で挿入終了",
     "help_visual": "矢印で拡張 · y コピー · d 削除 · Esc 取消",
-    "help_command": "行番号、w 保存、q 閉じる · Enter",
-    "bad_command": "不明なコマンド :{command} — 行番号、:w、:q、:wq、:q! が使えます",
+    "help_command": "行番号、w 保存、q 閉じる、s/旧/新/g 置換、help",
+    "bad_command": "不明なコマンド :{command} — F1 ですべてのコマンドを表示",
     "help_search": "検索文字列 · Enter で検索 · 続けて n / N",
-    "not_found": "見つかりません: {text}"
+    "not_found": "見つかりません: {text}",
+    "help": "ヘルプ",
+    "help_title": "エディターのキー",
+    "replaced": "置換: {count}",
+    "bad_substitute": "無効な置換です — 形式: :s/旧/新/ または :%s/旧/新/g",
+    "help_text": "i a I A o O | 挿入: カーソルの前/後、行頭/行末、下/上に新しい行\nEsc | ノーマルモードへ戻る。そこからはエディターを閉じる\nh j k l  ← ↓ ↑ → | 移動\n0  $ | 行頭 / 行末\nw  b  e | 次の単語 / 前の単語 / 単語の末尾\ngg  G  12G  :12 | 最初の行 / 最後の行 / 12 行目\n/text  ?text | 前方 / 後方に検索\nn  N | 次 / 前の一致\ndd  yy  cc | 行を削除 / コピー / 置換\ndw  cw  yw | 単語を削除 / 置換 / コピー (d$ c$ y$ も可)\nx  r | 文字を削除 / 置換\nD  C | 行の残りを削除 / 置換\np  P | カーソルの後 / 前に貼り付け\nJ | 次の行と連結\n>>  << | インデントを増やす / 減らす\nv  V | 文字 / 行を選択。続けて y d > < または :s\nu  Ctrl+R | 元に戻す / やり直す\n3dd  5j | 前に数字を付けると繰り返す\n:s/a/b/  :s/a/b/g | 行内で置換: 最初 / すべて\n:%s/a/b/g | ファイル全体で置換 (i = 大文字小文字を区別しない)\n:w :q :wq :q! | 保存 / 閉じる / 両方 / 保存せずに閉じる\nCtrl+S  F1 | 保存 / このヘルプ"
   },
   "installer": {
     "preseed": "Preseed — Debian、Devuan、Kali",

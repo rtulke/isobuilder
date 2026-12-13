@@ -361,13 +361,18 @@
     "mode_insert": "INSERTION",
     "mode_visual": "SÉLECTION",
     "mode_vline": "LIGNES",
-    "help_normal": "i insérer · dd supprimer · yy copier · p coller · v/V sélectionner · / chercher · :12 ligne · u annuler",
+    "help_normal": "i insérer · dd supprimer · yy copier · p coller · v/V sélectionner · / chercher · F1 toutes les touches",
     "help_insert": "saisissez le texte · Échap termine l'insertion",
     "help_visual": "flèches étendent · y copier · d supprimer · Échap annuler",
-    "help_command": "numéro de ligne, w enregistrer, q fermer · Entrée",
-    "bad_command": "Commande inconnue :{command} — possibles : un numéro de ligne, :w, :q, :wq, :q!",
+    "help_command": "ligne, w enregistrer, q fermer, s/ancien/nouveau/g remplacer, help",
+    "bad_command": "Commande inconnue :{command} — F1 affiche toutes les commandes",
     "help_search": "texte recherché · Entrée cherche · puis n / N",
-    "not_found": "Introuvable : {text}"
+    "not_found": "Introuvable : {text}",
+    "help": "Aide",
+    "help_title": "Touches de l'éditeur",
+    "replaced": "Remplacements : {count}",
+    "bad_substitute": "Substitution invalide — forme : :s/ancien/nouveau/ ou :%s/ancien/nouveau/g",
+    "help_text": "i a I A o O | insérer : avant/après le curseur, début/fin de ligne, nouvelle ligne dessous/dessus\nEsc | retour au mode normal ; de là, ferme l'éditeur\nh j k l  ← ↓ ↑ → | déplacer\n0  $ | début / fin de la ligne\nw  b  e | mot suivant / précédent / fin du mot\ngg  G  12G  :12 | première ligne / dernière ligne / ligne 12\n/text  ?text | chercher vers l'avant / l'arrière\nn  N | occurrence suivante / précédente\ndd  yy  cc | supprimer / copier / remplacer la ligne\ndw  cw  yw | supprimer / remplacer / copier un mot (aussi d$ c$ y$)\nx  r | supprimer / remplacer le caractère\nD  C | supprimer / remplacer la fin de la ligne\np  P | coller après / avant le curseur\nJ | joindre la ligne à la suivante\n>>  << | indenter / désindenter la ligne\nv  V | sélectionner du texte / des lignes ; puis y d > < ou :s\nu  Ctrl+R | annuler / rétablir\n3dd  5j | un nombre devant répète la commande\n:s/a/b/  :s/a/b/g | remplacer dans la ligne : première / toutes\n:%s/a/b/g | remplacer dans tout le fichier (i = casse ignorée)\n:w :q :wq :q! | enregistrer / fermer / les deux / fermer sans enregistrer\nCtrl+S  F1 | enregistrer / cette aide"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

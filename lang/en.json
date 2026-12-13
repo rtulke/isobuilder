@@ -361,13 +361,18 @@
     "mode_insert": "INSERT",
     "mode_visual": "VISUAL",
     "mode_vline": "V-LINE",
-    "help_normal": "i insert · dd delete · yy copy · p paste · v/V select · / search · :12 line · u undo",
+    "help_normal": "i insert · dd delete · yy copy · p paste · v/V select · / search · F1 all keys",
     "help_insert": "type text · Esc ends inserting",
     "help_visual": "arrows extend · y copy · d delete · Esc cancel",
-    "help_command": "line number, w save, q close · Enter",
-    "bad_command": "Unknown command :{command} — possible are a line number, :w, :q, :wq, :q!",
+    "help_command": "line, w save, q close, s/old/new/g replace, help",
+    "bad_command": "Unknown command :{command} — F1 shows all commands",
     "help_search": "search text · Enter searches · then n / N",
-    "not_found": "Not found: {text}"
+    "not_found": "Not found: {text}",
+    "help": "Help",
+    "help_title": "Keys in the editor",
+    "replaced": "Replaced: {count}",
+    "bad_substitute": "Invalid substitution — form: :s/old/new/ or :%s/old/new/g",
+    "help_text": "i a I A o O | insert: before/after the cursor, line start/end, new line below/above\nEsc | back to normal mode; from there it closes the editor\nh j k l  ← ↓ ↑ → | move\n0  $ | start / end of the line\nw  b  e | next word / previous word / end of the word\ngg  G  12G  :12 | first line / last line / line 12\n/text  ?text | search forwards / backwards\nn  N | next / previous match\ndd  yy  cc | delete / copy / replace the line\ndw  cw  yw | delete / replace / copy a word (also d$ c$ y$)\nx  r | delete / replace the character\nD  C | delete / replace the rest of the line\np  P | paste after / before the cursor\nJ | join the line with the next one\n>>  << | indent / unindent the line\nv  V | select text / whole lines; then y d > < or :s\nu  Ctrl+R | undo / redo\n3dd  5j | a number in front repeats the command\n:s/a/b/  :s/a/b/g | replace in the line: first / all matches\n:%s/a/b/g | replace in the whole file (i = ignore case)\n:w :q :wq :q! | save / close / both / close without saving\nCtrl+S  F1 | save / this help"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

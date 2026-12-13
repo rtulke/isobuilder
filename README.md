@@ -133,7 +133,8 @@ bottom shows the mode, the position and the most important keys.
 | `0` `$` | start / end of the line |
 | `w` `b` `e` | next word / previous word / end of the word |
 | `gg` `G` `:12` `12G` | first line / last line / line 12 |
-| `/text` `n` `N` | search / next hit / previous hit |
+| `/text` `?text` | search forwards / backwards (a regular expression) |
+| `n` `N` | next / previous match |
 | `dd` `yy` `cc` | delete / copy / replace the line |
 | `dw` `cw` `yw` | delete / replace / copy a word (also `d$`, `c$`, `y$`, …) |
 | `x` `r` | delete / replace the character |
@@ -143,11 +144,19 @@ bottom shows the mode, the position and the most important keys.
 | `>>` `<<` | indent / unindent the line |
 | `v` `V` | select text / whole lines; then `y` copies, `d` deletes, `>` `<` indent |
 | `u` `Ctrl+R` | undo / redo |
+| `:s/old/new/` `:s/old/new/g` | replace in the line: the first / every match |
+| `:%s/old/new/g` | replace in the whole file; `:1,20s/…` in lines 1 to 20; after `V` in the selected lines |
 | `:w` `:q` `:wq` `:x` `:q!` | save / close / save and close / close without saving |
 | `Ctrl+S` | save, in every mode |
+| `F1` `:help` | show all keys |
 
 A number in front repeats a command: `3dd` deletes three lines, `5j` moves five lines
 down, `2yy` copies two lines.
+
+Search and replace take regular expressions (`^#`, `foo|bar`, `\d+`); a text that is not
+a valid expression is taken literally. In the replacement `&` is the whole match and
+`\1` the first group. The flag `i` ignores case. Any character can separate the parts,
+which helps with paths: `:%s#/dev/sda#/dev/vda#g`.
 
 Copied text also goes to the clipboard of the terminal, if the terminal supports that.
 

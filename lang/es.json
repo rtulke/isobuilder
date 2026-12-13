@@ -361,13 +361,18 @@
     "mode_insert": "INSERTAR",
     "mode_visual": "SELECCIÓN",
     "mode_vline": "LÍNEAS",
-    "help_normal": "i insertar · dd borrar · yy copiar · p pegar · v/V seleccionar · / buscar · :12 línea · u deshacer",
+    "help_normal": "i insertar · dd borrar · yy copiar · p pegar · v/V seleccionar · / buscar · F1 todas las teclas",
     "help_insert": "escriba texto · Esc termina la inserción",
     "help_visual": "flechas amplían · y copiar · d borrar · Esc cancelar",
-    "help_command": "número de línea, w guardar, q cerrar · Enter",
-    "bad_command": "Orden desconocida :{command}: se admite un número de línea, :w, :q, :wq, :q!",
+    "help_command": "línea, w guardar, q cerrar, s/viejo/nuevo/g reemplazar, help",
+    "bad_command": "Orden desconocida :{command}: F1 muestra todas las órdenes",
     "help_search": "texto a buscar · Enter busca · luego n / N",
-    "not_found": "No encontrado: {text}"
+    "not_found": "No encontrado: {text}",
+    "help": "Ayuda",
+    "help_title": "Teclas del editor",
+    "replaced": "Reemplazos: {count}",
+    "bad_substitute": "Sustitución no válida: forma :s/viejo/nuevo/ o :%s/viejo/nuevo/g",
+    "help_text": "i a I A o O | insertar: antes/después del cursor, inicio/fin de línea, línea nueva abajo/arriba\nEsc | volver al modo normal; desde allí cierra el editor\nh j k l  ← ↓ ↑ → | mover\n0  $ | inicio / fin de la línea\nw  b  e | palabra siguiente / anterior / fin de palabra\ngg  G  12G  :12 | primera línea / última línea / línea 12\n/text  ?text | buscar hacia delante / hacia atrás\nn  N | coincidencia siguiente / anterior\ndd  yy  cc | borrar / copiar / reemplazar la línea\ndw  cw  yw | borrar / reemplazar / copiar una palabra (también d$ c$ y$)\nx  r | borrar / reemplazar el carácter\nD  C | borrar / reemplazar el resto de la línea\np  P | pegar después / antes del cursor\nJ | unir la línea con la siguiente\n>>  << | sangrar / quitar sangría\nv  V | seleccionar texto / líneas; luego y d > < o :s\nu  Ctrl+R | deshacer / rehacer\n3dd  5j | un número delante repite la orden\n:s/a/b/  :s/a/b/g | reemplazar en la línea: primera / todas\n:%s/a/b/g | reemplazar en todo el archivo (i = sin distinguir mayúsculas)\n:w :q :wq :q! | guardar / cerrar / ambos / cerrar sin guardar\nCtrl+S  F1 | guardar / esta ayuda"
   },
   "installer": {
     "preseed": "Preseed — Debian, Devuan, Kali",

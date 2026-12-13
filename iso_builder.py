@@ -51,7 +51,7 @@ FALLBACK_LANG    = "en"
 LOCAL_SCHEMES    = ("path", "file")
 DOWNLOAD_SCHEMES = ("http", "https", "ftp")
 BUILD_METHODS    = ("initrd", "file")
-VERSION          = "1.1.0"       # shown in the right-hand frame and by --version
+VERSION          = "1.2.0"       # shown in the right-hand frame and by --version
 DEFAULT_THEME    = "rose-pine"   # used until the user picks another one in the settings
 # Debian installer | Anaconda (Rocky, AlmaLinux, Fedora) | Subiquity (Ubuntu Server)
 INSTALLERS       = ("preseed", "kickstart", "autoinstall")
@@ -324,11 +324,12 @@ MIN_TEXTUAL = (8, 0)   # developed and tested with 8.2
 try:
     import yaml
     from rich.cells import cell_len
+    from rich.table import Table
     from rich.text import Text
     from textual import events, on, work
     from textual.app import App, ComposeResult
     from textual.binding import Binding
-    from textual.containers import Horizontal, Vertical
+    from textual.containers import Horizontal, Vertical, VerticalScroll
     from textual.screen import ModalScreen, Screen
     from textual.widgets import (
         ContentSwitcher, Footer, Header, Label, ProgressBar,
@@ -412,6 +413,8 @@ class VimArea(TextArea):
         self.prefix = ":"               # ... and which of the two
         self._before_command = "normal" # mode to return to after the command line
         self._pattern = ""              # last search text
+        self._forward = True            # ... and its direction ("/" or "?")
+        self._range: Optional[tuple[int, int]] = None   # lines selected when ":" was typed
         self._count = ""                # digits typed before a command
         self.on_status: Callable[[], None] = lambda: None
         self.on_command: Callable[[str], None] = lambda command: None
@@ -569,23 +572,96 @@ class VimArea(TextArea):
                 location = self._word_forward(location, to_end=motion == "word_end")
         return location
 
+    @staticmethod
+    def _regex(pattern: str, ignore_case: bool = False) -> "re.Pattern[str]":
+        """The search text as a regular expression; if it is not a valid one, taken literally."""
+        flags = re.IGNORECASE if ignore_case else 0
+        try:
+            return re.compile(pattern, flags)
+        except re.error:
+            return re.compile(re.escape(pattern), flags)
+
     def _search(self, forward: bool) -> None:
-        """Jump to the next (previous) place the search text occurs, wrapping around."""
+        """Jump to the next (previous) match of the search text, wrapping around."""
         if not self._pattern:
             return
+        regex = self._regex(self._pattern)
         row, col = self.cursor_location
         rows = self.document.line_count
         for step in range(rows + 1):
             current = (row + (step if forward else -step)) % rows
-            line = self.document.get_line(current)
-            if forward:
-                found = line.find(self._pattern, col + 1 if step == 0 else 0)
-            else:
-                found = line.rfind(self._pattern, 0, max(0, col + len(self._pattern) - 1) if step == 0 else len(line))
-            if found >= 0:
-                self._goto((current, found))
+            starts = [m.start() for m in regex.finditer(self.document.get_line(current))]
+            if step == 0:
+                starts = [x for x in starts if (x > col if forward else x < col)]
+            elif step == rows:      # back on the starting line: the other side of the cursor
+                starts = [x for x in starts if (x <= col if forward else x >= col)]
+            if starts:
+                self._goto((current, starts[0] if forward else starts[-1]))
                 return
-        self.on_command("/" + self._pattern)        # tells the screen: not found
+        self.notify(t("fileedit.not_found", text=self._pattern), severity="warning")
+
+    def _substitute(self, command: str, first: int, last: int) -> bool:
+        """":s/old/new/flags" on the lines first..last. False if `command` is not a substitution."""
+        if len(command) < 2 or command[0] != "s" or command[1].isalnum() or command[1].isspace():
+            return False
+        delimiter, parts, current, escaped = command[1], [], "", False
+        for char in command[2:]:
+            if escaped:
+                current += char if char == delimiter else "\\" + char
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == delimiter and len(parts) < 2:
+                parts.append(current)
+                current = ""
+            else:
+                current += char
+        parts.append(current + ("\\" if escaped else ""))
+        old, new, flags = (parts + ["", ""])[:3]
+        if not old or set(flags) - set("gi"):
+            self.notify(t("fileedit.bad_substitute"), severity="warning")
+            return True
+        if self.read_only:
+            return True
+        regex = self._regex(old, "i" in flags)
+        # vi writes the whole match as "&"; Python wants \g<0>
+        new = re.sub(r"(?<!\\)&", r"\\g<0>", new).replace("\\&", "&")
+        lines, total = [], 0
+        try:
+            for row in range(first, last + 1):
+                line, count = regex.subn(new, self.document.get_line(row), count=0 if "g" in flags else 1)
+                lines.append(line)
+                total += count
+        except (re.error, IndexError):
+            self.notify(t("fileedit.bad_substitute"), severity="warning")
+            return True
+        if not total:
+            self.notify(t("fileedit.not_found", text=old), severity="warning")
+            return True
+        self.replace("\n".join(lines), (first, 0), (last, self._line_len(last)))   # one undo step
+        self.move_cursor((last, 0))
+        self.notify(t("fileedit.replaced", count=total))
+        return True
+
+    def _run(self, command: str) -> None:
+        """A line typed after ":"."""
+        row = self.cursor_location[0]
+        first, last = self._range or (row, row)
+        match = re.match(r"(%|'<,'>|\d+,\d+|\d+)(.*)$", command)
+        if match and match.group(2):
+            where, command = match.groups()
+            if where == "%":
+                first, last = 0, self._last_row()
+            elif where != "'<,'>":
+                numbers = [int(n) - 1 for n in where.split(",")]
+                first, last = numbers[0], numbers[-1]
+            first, last = max(0, min(first, last)), min(max(first, last), self._last_row())
+        if command.isdigit():
+            self._goto((int(command) - 1, 0))
+        elif command == "$":
+            self._goto((self._last_row(), 0))
+        elif not self._substitute(command, first, last):
+            self.on_command(command)
 
     # ── changes ──────────────────────────────────────────────────────────────
 
@@ -646,15 +722,12 @@ class VimArea(TextArea):
         if event.key == "enter":
             command, prefix = self.command, self.prefix
             self.set_mode(self._before_command)
-            if prefix == "/":
-                self._pattern = command or self._pattern
-                self._search(forward=True)
-            elif command.isdigit():
-                self._goto((int(command) - 1, 0))
-            elif command == "$":
-                self._goto((self._last_row(), 0))
+            if prefix in ("/", "?"):
+                self._pattern, self._forward = command or self._pattern, prefix == "/"
+                self._search(self._forward)
             elif command:
-                self.on_command(command)
+                self._run(command)
+            self._range = None
         elif event.key == "backspace":
             if not self.command:
                 self.set_mode(self._before_command)
@@ -714,14 +787,17 @@ class VimArea(TextArea):
                 self._goto((count - 1 if counted else 0, 0))
             else:
                 self._pending, self._count = "g", str(count) if counted else ""
-        elif char in (":", "/"):
-            self._before_command = self.mode if visual and char == "/" else "normal"
-            anchor = self._anchor
+        elif char in (":", "/", "?"):
+            # A search may extend a selection; ":" works on the selected lines and ends it
+            self._before_command = self.mode if visual and char != ":" else "normal"
+            self._range = None
+            if visual and char == ":":
+                start, end = sorted((self.selection.start, self.selection.end))
+                self._range = (start[0], end[0])
             self.mode, self.prefix, self.command = "command", char, ""
-            self._anchor = anchor
         elif char in ("n", "N"):
             for _ in range(count):
-                self._search(forward=char == "n")
+                self._search(self._forward if char == "n" else not self._forward)
         elif visual:
             start, end = sorted((self.selection.start, self.selection.end))
             if char == "y" or (char in ("d", "x", ">", "<") and not self.read_only):
@@ -2960,18 +3036,49 @@ class ProfilePanel(Panel):
         self._refresh()
 
 
+class EditorHelp(ModalScreen[None]):
+    """All keys of the editor. The text is one translated block: "keys | what they do" per line."""
+
+    BINDINGS = [
+        Binding("escape", "close", t("common.back")),
+        Binding("q,f1,enter", "close", show=False),
+    ]
+
+    def compose(self) -> ComposeResult:
+        grid = Table.grid(padding=(0, 2))       # a long description wraps inside its own column
+        grid.add_column(style="bold", no_wrap=True)
+        grid.add_column()
+        for line in t("fileedit.help_text").splitlines():
+            keys, _, text = line.partition("|")
+            grid.add_row(keys.strip(), text.strip())
+        with VerticalScroll(id="help-box") as box:
+            box.border_title = t("fileedit.help_title")
+            box.border_subtitle = f"Esc = {t('common.back')}"
+            yield Static(grid)
+
+    def on_mount(self) -> None:
+        self.query_one("#help-box").focus()
+
+    def action_close(self) -> None:
+        self.dismiss(None)
+
+
 class FileEditScreen(BaseScreen):
     """Editor for an answer file or a first-boot script, with vi-style keys (see VimArea)."""
 
     BINDINGS = [
         Binding("escape", "back", t("common.back"), priority=True),
         Binding("ctrl+s", "save", t("common.save"), priority=True),
+        Binding("f1", "help", t("fileedit.help"), priority=True),
     ]
 
     def __init__(self, path: Path) -> None:
         super().__init__()
         self._path = path
         self._saved_text = ""
+
+    def action_help(self) -> None:
+        self.app.push_screen(EditorHelp())
 
     def body(self) -> ComposeResult:
         self.box_title(str(self._path))
@@ -2982,7 +3089,7 @@ class FileEditScreen(BaseScreen):
         """Mode, position and the keys that matter in this mode."""
         editor = self.query_one(VimArea)
         if editor.mode == "command":
-            help_key = "fileedit.help_search" if editor.prefix == "/" else "fileedit.help_command"
+            help_key = "fileedit.help_command" if editor.prefix == ":" else "fileedit.help_search"
             line = Text.assemble((editor.prefix + editor.command, "bold"), ("▏   " + t(help_key), "dim"))
         else:
             row, col = editor.cursor_location
@@ -2995,8 +3102,8 @@ class FileEditScreen(BaseScreen):
 
     def _run_command(self, command: str) -> None:
         """What was typed after ":" (line numbers are handled by the editor itself)."""
-        if command.startswith("/"):
-            self.notify(t("fileedit.not_found", text=command[1:]), severity="warning")
+        if command in ("h", "help"):
+            self.action_help()
         elif command in ("w", "wq", "x"):
             if not self.action_save():
                 return
@@ -4099,7 +4206,17 @@ class ISOBuilderApp(App):
     #dep-summary { margin-top: 1; }
     .hint { margin-top: 1; color: $text-muted; }
 
-    ConfirmModal, NameModal { align: center middle; }
+    ConfirmModal, NameModal, EditorHelp { align: center middle; }
+    #help-box {
+        width: 76;
+        max-width: 100%;
+        height: auto;
+        max-height: 100%;
+        border: round $primary;
+        padding: 1 2;
+        background: $surface;
+        scrollbar-size-vertical: 1;
+    }
     #name-box {
         width: 64;
         height: auto;
