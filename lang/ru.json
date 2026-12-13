@@ -204,7 +204,7 @@
     "title_edit": "Изменение профиля — {name}",
     "desc": "Описание:",
     "ph_desc": "Краткое описание",
-    "preseed": "Файл ответов (preseed, kickstart, autoinstall):",
+    "preseed": "Файл ответов:",
     "postinstall": "Скрипт postinstall (необязательно):",
     "desc_empty": "Описание не должно быть пустым.",
     "save_failed": "Не удаётся сохранить профиль: {error}",

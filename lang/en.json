@@ -204,7 +204,7 @@
     "title_edit": "Edit profile — {name}",
     "desc": "Description:",
     "ph_desc": "Short description",
-    "preseed": "Answer file (preseed, kickstart, autoinstall):",
+    "preseed": "Answer file:",
     "postinstall": "Postinstall script (optional):",
     "desc_empty": "Description must not be empty.",
     "save_failed": "Profile cannot be saved: {error}",

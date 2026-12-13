@@ -189,7 +189,7 @@ Which ISOs can be rebuilt:
 |---|---|---|---|
 | Debian installer | Debian, Devuan, Kali | `preseed:` | Debian 13 and Devuan 6 tested in a VM (BIOS and UEFI); Kali not tested yet |
 | Anaconda | Rocky Linux, AlmaLinux, Fedora | `kickstart:` | Rocky 10.3, AlmaLinux 10.3 and Fedora Server 45 tested in a VM (UEFI; Rocky also BIOS) |
-| Subiquity | Ubuntu Server | `autoinstall:` | Ubuntu Server 26.04 tested in a VM (UEFI) |
+| Subiquity | Ubuntu Server | `autoinstall:` | Ubuntu Server 26.04 tested in a VM (BIOS and UEFI) |
 
 "Tested" means: unattended installation and first boot with the first-boot script. A
 profile of the wrong kind for the chosen ISO is rejected before anything is built.

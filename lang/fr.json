@@ -204,7 +204,7 @@
     "title_edit": "Modifier le profil — {name}",
     "desc": "Description :",
     "ph_desc": "Brève description",
-    "preseed": "Fichier de réponses (preseed, kickstart, autoinstall) :",
+    "preseed": "Fichier de réponses :",
     "postinstall": "Script postinstall (facultatif) :",
     "desc_empty": "La description ne doit pas être vide.",
     "save_failed": "Impossible d'enregistrer le profil : {error}",

@@ -204,7 +204,7 @@
     "title_edit": "Profil bearbeiten — {name}",
     "desc": "Beschreibung:",
     "ph_desc": "Kurzbeschreibung",
-    "preseed": "Antwortdatei (Preseed, Kickstart, Autoinstall):",
+    "preseed": "Antwortdatei:",
     "postinstall": "Postinstall-Skript (optional):",
     "desc_empty": "Beschreibung darf nicht leer sein.",
     "save_failed": "Profil kann nicht gespeichert werden: {error}",

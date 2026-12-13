@@ -51,7 +51,7 @@ FALLBACK_LANG    = "en"
 LOCAL_SCHEMES    = ("path", "file")
 DOWNLOAD_SCHEMES = ("http", "https", "ftp")
 BUILD_METHODS    = ("initrd", "file")
-VERSION          = "0.9.0"       # shown below the step list and by --version
+VERSION          = "0.9.0"       # shown in the right-hand frame and by --version
 DEFAULT_THEME    = "rose-pine"   # used until the user picks another one in the settings
 # Debian installer | Anaconda (Rocky, AlmaLinux, Fedora) | Subiquity (Ubuntu Server)
 INSTALLERS       = ("preseed", "kickstart", "autoinstall")
@@ -2044,6 +2044,7 @@ class BaseScreen(UIHelpers, Screen):
 
     def box_title(self, title: str) -> None:
         self._box.border_title = title
+        self._box.border_subtitle = f"v{VERSION}"
 
     def action_back(self) -> None:
         if self._busy:
@@ -2057,6 +2058,7 @@ class Panel(UIHelpers, Vertical):
 
     def box_title(self, title: str) -> None:
         self.border_title = title
+        self.border_subtitle = f"v{VERSION}"   # bottom right of the right-hand frame
 
     def show_panel(self) -> None:
         """Called whenever the panel becomes visible or a dialog above it closes."""
@@ -3243,7 +3245,6 @@ class Workbench(Screen):
     def on_mount(self) -> None:
         nav = self.query_one("#nav", OptionList)
         nav.border_title = t("main.steps")
-        nav.border_subtitle = f"v{VERSION}"
         self.call_after_refresh(self.advance)
 
     def on_screen_resume(self) -> None:
@@ -3337,7 +3338,8 @@ class ISOBuilderApp(App):
     }
 
     #bench   { height: 1fr; }
-    #nav     { width: 28; border-subtitle-align: left; border-subtitle-color: $text-muted; }
+    #nav     { width: 28; }
+    Panel, .box { border-subtitle-align: right; border-subtitle-color: $text-muted; }
 
     /* Sub-views open over the right-hand column only; the step list stays visible. */
     BaseScreen { background: transparent; }

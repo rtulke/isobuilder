@@ -204,7 +204,7 @@
     "title_edit": "プロファイルの編集 — {name}",
     "desc": "説明:",
     "ph_desc": "簡単な説明",
-    "preseed": "応答ファイル (preseed、kickstart、autoinstall):",
+    "preseed": "応答ファイル:",
     "postinstall": "postinstall スクリプト (任意):",
     "desc_empty": "説明を入力してください。",
     "save_failed": "プロファイルを保存できません: {error}",

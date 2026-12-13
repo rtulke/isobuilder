@@ -204,7 +204,7 @@
     "title_edit": "Editar perfil — {name}",
     "desc": "Descripción:",
     "ph_desc": "Descripción breve",
-    "preseed": "Archivo de respuestas (preseed, kickstart, autoinstall):",
+    "preseed": "Archivo de respuestas:",
     "postinstall": "Script postinstall (opcional):",
     "desc_empty": "La descripción no puede estar vacía.",
     "save_failed": "No se puede guardar el perfil: {error}",
