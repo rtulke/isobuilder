@@ -345,7 +345,8 @@
     "write_force": "{device} は上書きされます。端末のないスクリプトでは --force が必要です。",
     "write_confirm": "書き込みますか? [y/N]",
     "not_written": "何も書き込みませんでした。中止しました。",
-    "no_devices": "USB メモリもドライブも見つかりません。"
+    "no_devices": "USB メモリもドライブも見つかりません。",
+    "help_version": "バージョンを表示"
   },
   "fileedit": {
     "new_file": "ファイルはまだありません。保存時に作成されます。",

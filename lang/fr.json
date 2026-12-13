@@ -345,7 +345,8 @@
     "write_force": "{device} serait écrasé. Dans un script sans terminal, --force est nécessaire.",
     "write_confirm": "Écrire ? [o/N]",
     "not_written": "Rien n'a été écrit — annulé.",
-    "no_devices": "Aucune clé USB ni graveur trouvé."
+    "no_devices": "Aucune clé USB ni graveur trouvé.",
+    "help_version": "afficher la version"
   },
   "fileedit": {
     "new_file": "Le fichier n'existe pas encore — il sera créé à l'enregistrement.",

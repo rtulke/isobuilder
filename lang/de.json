@@ -345,7 +345,8 @@
     "write_force": "{device} würde überschrieben. In Skripten ohne Terminal ist dafür --force nötig.",
     "write_confirm": "Schreiben? [j/N]",
     "not_written": "Nichts geschrieben — abgebrochen.",
-    "no_devices": "Kein USB-Stick und kein Brenner gefunden."
+    "no_devices": "Kein USB-Stick und kein Brenner gefunden.",
+    "help_version": "Version anzeigen"
   },
   "fileedit": {
     "new_file": "Die Datei existiert noch nicht — sie wird beim Speichern angelegt.",

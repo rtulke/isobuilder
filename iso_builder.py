@@ -51,6 +51,7 @@ FALLBACK_LANG    = "en"
 LOCAL_SCHEMES    = ("path", "file")
 DOWNLOAD_SCHEMES = ("http", "https", "ftp")
 BUILD_METHODS    = ("initrd", "file")
+VERSION          = "0.9.0"       # shown below the step list and by --version
 DEFAULT_THEME    = "rose-pine"   # used until the user picks another one in the settings
 # Debian installer | Anaconda (Rocky, AlmaLinux, Fedora) | Subiquity (Ubuntu Server)
 INSTALLERS       = ("preseed", "kickstart", "autoinstall")
@@ -3195,7 +3196,9 @@ class Workbench(Screen):
         yield Footer()
 
     def on_mount(self) -> None:
-        self.query_one("#nav", OptionList).border_title = t("main.steps")
+        nav = self.query_one("#nav", OptionList)
+        nav.border_title = t("main.steps")
+        nav.border_subtitle = f"v{VERSION}"
         self.call_after_refresh(self.advance)
 
     def on_screen_resume(self) -> None:
@@ -3289,7 +3292,7 @@ class ISOBuilderApp(App):
     }
 
     #bench   { height: 1fr; }
-    #nav     { width: 28; }
+    #nav     { width: 28; border-subtitle-align: left; border-subtitle-color: $text-muted; }
 
     /* Sub-views open over the right-hand column only; the step list stays visible. */
     BaseScreen { background: transparent; }
@@ -3610,6 +3613,10 @@ def run_tui() -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=t("cli.description"), add_help=False)
     parser.add_argument("-h", "--help", action="help", help=t("cli.help_help"))
+    parser.add_argument(
+        "-V", "--version", action="version",
+        version=f"{t('main.title')} {VERSION}", help=t("cli.help_version"),
+    )
     parser.add_argument("-l", "--list", action="store_true", help=t("cli.help_list"))
     parser.add_argument("-i", "--iso",     type=int, metavar="ID", help=t("cli.help_iso"))
     parser.add_argument("-p", "--profile", type=int, metavar="ID", help=t("cli.help_profile"))

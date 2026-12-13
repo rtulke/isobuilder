@@ -345,7 +345,8 @@
     "write_force": "{device} would be overwritten. Scripts without a terminal need --force for that.",
     "write_confirm": "Write? [y/N]",
     "not_written": "Nothing written — cancelled.",
-    "no_devices": "No USB stick and no burner found."
+    "no_devices": "No USB stick and no burner found.",
+    "help_version": "show the version"
   },
   "fileedit": {
     "new_file": "The file does not exist yet — it is created when you save.",

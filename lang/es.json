@@ -345,7 +345,8 @@
     "write_force": "{device} se sobrescribiría. En scripts sin terminal hace falta --force.",
     "write_confirm": "¿Escribir? [s/N]",
     "not_written": "No se escribió nada: cancelado.",
-    "no_devices": "No se encontró ninguna memoria USB ni grabadora."
+    "no_devices": "No se encontró ninguna memoria USB ni grabadora.",
+    "help_version": "mostrar la versión"
   },
   "fileedit": {
     "new_file": "El archivo aún no existe: se creará al guardar.",

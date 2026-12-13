@@ -136,6 +136,7 @@ Everything works without the interface. Each option has a short and a long form:
 | `-w DEVICE` | `--write DEVICE` | write the ISO to a stick or burn it |
 | `-L CODE` | `--lang CODE` | language for this call only |
 | `-h` | `--help` | show the help |
+| `-V` | `--version` | show the version |
 
 ```bash
 ./iso_builder.py -l                          # show ISO and profile IDs
