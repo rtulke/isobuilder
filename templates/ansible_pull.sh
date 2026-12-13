@@ -57,7 +57,8 @@ if [[ "$REPO_URL" == file://* || "$REPO_URL" == /* ]]; then
 fi
 [[ -n "$repo_host" ]] && echo "Waiting for the network (host: $repo_host) ..."
 waited=0
-until [[ -z "$repo_host" ]] || getent hosts "$repo_host" >/dev/null 2>&1; do
+# "ahosts" also accepts a plain IP address ("hosts" would try a reverse lookup)
+until [[ -z "$repo_host" ]] || getent ahosts "$repo_host" >/dev/null 2>&1; do
     if (( waited >= NETWORK_TIMEOUT )); then
         echo "ERROR: $repo_host cannot be resolved after ${NETWORK_TIMEOUT}s — retry on next boot." >&2
         exit 1
